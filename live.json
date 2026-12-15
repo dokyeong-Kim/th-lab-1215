@@ -1,11 +1,23 @@
 {
- "updated_at": "2026-12-15 16:50",
+ "updated_at": "2026-12-15 17:00",
  "source": "Threads API (ttangi-agent, 10분마다)",
  "accounts": {
   "hommie_jini": {
    "ok": true,
    "error": null,
    "posts": [
+    {
+     "shortcode": "Dg9jKabk-Rw",
+     "url": "https://www.threads.com/@hommie_jini/post/Dg9jKabk-Rw",
+     "at": "2026-12-15 17:00",
+     "text": "김치통에 위생비닐만 덮어두면 끝인 줄 알았지?😱\n꺼내 먹을수록 배추가 국물 위로 들뜨는데\n공기 닿는 그 윗부",
+     "views": 0,
+     "likes": 0,
+     "replies": 1,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    },
     {
      "shortcode": "Dg9Y8WtDj3F",
      "url": "https://www.threads.com/@hommie_jini/post/Dg9Y8WtDj3F",
