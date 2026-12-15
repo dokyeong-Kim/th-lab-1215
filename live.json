@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-15 17:40",
+ "updated_at": "2026-12-15 17:50",
  "source": "Threads API (ttangi-agent, 10분마다)",
  "accounts": {
   "hommie_jini": {
@@ -61,6 +61,18 @@
    "error": null,
    "posts": [
     {
+     "shortcode": "Dg9oTgvDDt1",
+     "url": "https://www.threads.com/@myhome_mytaste/post/Dg9oTgvDDt1",
+     "at": "2026-12-15 17:45",
+     "text": "음쓰통에 배신당한 기분까지 든다는 리뷰를 보고\n홀린듯이 바꿔버림\n바꾸고 나서 음쓰 냄새 안 나는 게 제일 극",
+     "views": 0,
+     "likes": 0,
+     "replies": 1,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    },
+    {
      "shortcode": "Dg9eFiwCl4U",
      "url": "https://www.threads.com/@myhome_mytaste/post/Dg9eFiwCl4U",
      "at": "2026-12-15 16:15",
@@ -101,7 +113,7 @@
      "url": "https://www.threads.com/@myhome_mytaste/post/Dg8vh2mEhQn",
      "at": "2026-12-15 09:29",
      "text": "이거 알려준 스치니 어딨어?\n요거트 수플레에 밀가루 말고 이거 넣으라고 해서\n하나 사서 구웠는데 하나도 안 ",
-     "views": 6,
+     "views": 7,
      "likes": 0,
      "replies": 5,
      "reposts": 0,
