@@ -1,60 +1,11 @@
 {
- "updated_at": "2026-12-15 18:10",
+ "updated_at": "2026-12-15 18:20",
  "source": "Threads API (ttangi-agent, 10분마다)",
  "accounts": {
   "hommie_jini": {
-   "ok": true,
-   "error": null,
-   "posts": [
-    {
-     "shortcode": "Dg9jKabk-Rw",
-     "url": "https://www.threads.com/@hommie_jini/post/Dg9jKabk-Rw",
-     "at": "2026-12-15 17:00",
-     "text": "김치통에 위생비닐만 덮어두면 끝인 줄 알았지?😱\n꺼내 먹을수록 배추가 국물 위로 들뜨는데\n공기 닿는 그 윗부",
-     "views": 0,
-     "likes": 0,
-     "replies": 1,
-     "reposts": 0,
-     "quotes": 0,
-     "shares": 0
-    },
-    {
-     "shortcode": "Dg9Y8WtDj3F",
-     "url": "https://www.threads.com/@hommie_jini/post/Dg9Y8WtDj3F",
-     "at": "2026-12-15 15:30",
-     "text": "디저트 카페 하는 친구가 살짝 귀띔해준 건데\n카페에선 요만한 컵 하나에 몇 천원씩 받는 두부 푸딩\n재료가 순",
-     "views": 0,
-     "likes": 0,
-     "replies": 1,
-     "reposts": 0,
-     "quotes": 0,
-     "shares": 0
-    },
-    {
-     "shortcode": "Dg9OkyMjKzk",
-     "url": "https://www.threads.com/@hommie_jini/post/Dg9OkyMjKzk",
-     "at": "2026-12-15 14:00",
-     "text": "스벅에서 알바하는 내동생이 비밀 알려줌\n출근길에 커피 사는 사람들 다 이거 꽂고 다닌대ㅋㅋㅋ\n버튼 하나로 커",
-     "views": 0,
-     "likes": 0,
-     "replies": 1,
-     "reposts": 0,
-     "quotes": 0,
-     "shares": 0
-    },
-    {
-     "shortcode": "Dg8sSBCkbro",
-     "url": "https://www.threads.com/@hommie_jini/post/Dg8sSBCkbro",
-     "at": "2026-12-15 09:00",
-     "text": "실패없는 아기선물 알려준다\n겨울 방한모인데 쓰면 동글동글 사과가 됨\n꼭지랑 잎사귀까지 달려 있어서 진짜 사과",
-     "views": 9,
-     "likes": 1,
-     "replies": 5,
-     "reposts": 0,
-     "quotes": 0,
-     "shares": 0
-    }
-   ]
+   "ok": false,
+   "error": "Error validating access token: You cannot access the app till you log in to www.threads.com and follow the instructions given.",
+   "posts": []
   },
   "myhome_mytaste": {
    "ok": true,
