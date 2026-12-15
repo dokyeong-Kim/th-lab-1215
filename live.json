@@ -1,0 +1,102 @@
+{
+ "updated_at": "2026-12-15 16:21",
+ "source": "Threads API (ttangi-agent, 10분마다)",
+ "accounts": {
+  "hommie_jini": {
+   "ok": true,
+   "error": null,
+   "posts": [
+    {
+     "shortcode": "Dg9Y8WtDj3F",
+     "url": "https://www.threads.com/@hommie_jini/post/Dg9Y8WtDj3F",
+     "at": "2026-12-15 15:30",
+     "text": "디저트 카페 하는 친구가 살짝 귀띔해준 건데\n카페에선 요만한 컵 하나에 몇 천원씩 받는 두부 푸딩\n재료가 순",
+     "views": 0,
+     "likes": 0,
+     "replies": 1,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    },
+    {
+     "shortcode": "Dg9OkyMjKzk",
+     "url": "https://www.threads.com/@hommie_jini/post/Dg9OkyMjKzk",
+     "at": "2026-12-15 14:00",
+     "text": "스벅에서 알바하는 내동생이 비밀 알려줌\n출근길에 커피 사는 사람들 다 이거 꽂고 다닌대ㅋㅋㅋ\n버튼 하나로 커",
+     "views": 0,
+     "likes": 0,
+     "replies": 1,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    },
+    {
+     "shortcode": "Dg8sSBCkbro",
+     "url": "https://www.threads.com/@hommie_jini/post/Dg8sSBCkbro",
+     "at": "2026-12-15 09:00",
+     "text": "실패없는 아기선물 알려준다\n겨울 방한모인데 쓰면 동글동글 사과가 됨\n꼭지랑 잎사귀까지 달려 있어서 진짜 사과",
+     "views": 9,
+     "likes": 1,
+     "replies": 5,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    }
+   ]
+  },
+  "myhome_mytaste": {
+   "ok": true,
+   "error": null,
+   "posts": [
+    {
+     "shortcode": "Dg9eFiwCl4U",
+     "url": "https://www.threads.com/@myhome_mytaste/post/Dg9eFiwCl4U",
+     "at": "2026-12-15 16:15",
+     "text": "요즘 코스트코 대란템\n털 안 빠지는 수면양말\n이거 너무 좋은데!!!\n4켤레라 온 식구 하나씩 신었더니\n엄마가",
+     "views": 0,
+     "likes": 0,
+     "replies": 1,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    },
+    {
+     "shortcode": "Dg9TwIHAhLC",
+     "url": "https://www.threads.com/@myhome_mytaste/post/Dg9TwIHAhLC",
+     "at": "2026-12-15 14:45",
+     "text": "하루온 마케팅팀 반성해라\n이걸 이렇게 조용히 팔면 어떡해;;\n출근길 주머니에 하나씩 넣다 보니 벌써 30개짜",
+     "views": 0,
+     "likes": 0,
+     "replies": 1,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    },
+    {
+     "shortcode": "Dg9ET2HiQ7H",
+     "url": "https://www.threads.com/@myhome_mytaste/post/Dg9ET2HiQ7H",
+     "at": "2026-12-15 12:30",
+     "text": "헐 이거 나만 몰랐던거야???\n울 아빠도 이거쓰던데...\n어쩐지 요즘 커피 기프티콘을 자꾸 쏘더라ㅋㅋㅋ\n아빠",
+     "views": 0,
+     "likes": 0,
+     "replies": 1,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    },
+    {
+     "shortcode": "Dg8vh2mEhQn",
+     "url": "https://www.threads.com/@myhome_mytaste/post/Dg8vh2mEhQn",
+     "at": "2026-12-15 09:29",
+     "text": "이거 알려준 스치니 어딨어?\n요거트 수플레에 밀가루 말고 이거 넣으라고 해서\n하나 사서 구웠는데 하나도 안 ",
+     "views": 6,
+     "likes": 0,
+     "replies": 5,
+     "reposts": 0,
+     "quotes": 0,
+     "shares": 0
+    }
+   ]
+  }
+ }
+}
