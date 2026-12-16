@@ -99,7 +99,7 @@ const stP=p=>p&&p.up?`<span class="pill ok" style="font-weight:700;background:#1
 const L=id=>{const r=REF.find(x=>x.id===id);return r?`https://www.threads.com/@${r.a}/post/${r.id}`:'#';};
 const fmt=n=>n>=10000?(n/10000).toFixed(n>=100000?0:1)+'만':n.toLocaleString();
 function refStat(h){const hh=h.slice(0,2);const s=REF.filter(r=>r.h===hh),sm=s.filter(r=>r.small);return{n:s.length,ok:s.filter(r=>r.v>=300).length,sn:sm.length,sok:sm.filter(r=>r.v>=300).length,boom:s.filter(r=>r.m>=2).length,bust:s.filter(r=>r.m<=.5).length};}
-function nav(){const r=location.hash||'#/';$('#nav').innerHTML=[['#/','가설 목록'],['#/posts','글 기획'],['#/comments','댓글'],['#/book','레퍼런스북 10만+'],['#/data','옛 데이터'],['#/rules','운영 규칙']].map(([h,t])=>`<a href="${h}" class="${(r===h||(h!=='#/'&&r.startsWith(h))||(h==='#/'&&r.startsWith('#/h/')))?'on':''}">${t}</a>`).join('');}
+function nav(){const r=location.hash||'#/';$('#nav').innerHTML=[['#/','가설 목록'],['#/posts','글 기획'],['#/comments','댓글'],['#/book','레퍼런스북 10만+'],['#/data','옛 데이터'],['#/warm','다계정 웜업'],['#/rules','운영 규칙']].map(([h,t])=>`<a href="${h}" class="${(r===h||(h!=='#/'&&r.startsWith(h))||(h==='#/'&&r.startsWith('#/h/')))?'on':''}">${t}</a>`).join('');}
 /* 가설 목록 */
 function home(){
  const cards=HK.map(h=>{const H=HYP[h],j=judge(h),r=refStat(h);const planned=SLOTS.filter(s=>s.h===h).length;
@@ -282,8 +282,47 @@ let LIVE=null;const DDATE={D1:'2026-12-15',D2:'2026-12-16',D3:'2026-12-17',D4:'2
 function applyLive(){if(!LIVE)return;for(const p of POSTS){const d=DDATE[p.id.slice(0,2)];if(!d)continue;const acc=(p.sch&&p.sch.a)||p.a;const t=(p.sch&&p.sch.at)||p.time;const L=LIVE.accounts&&LIVE.accounts[acc];if(!L||!L.posts)continue;const sc=p.up&&p.up.url?(p.up.url.match(/post\/([^/?#]+)/)||[])[1]:null;let m=sc&&L.posts.find(x=>x.shortcode===sc);if(!m)m=L.posts.filter(x=>x.at.slice(0,10)===d&&Math.abs(tmm(x.at.slice(11))-tmm(t))<=20).sort((a,b)=>Math.abs(tmm(a.at.slice(11))-tmm(t))-Math.abs(tmm(b.at.slice(11))-tmm(t)))[0];if(!m)continue;const u=p.up||{cms:[],miss:[]};Object.assign(u,{url:m.url,at:m.at.slice(11),views:m.views==null?'?':m.views,likes:m.likes,replies:m.replies,reposts:m.reposts,shares:m.shares,checked:LIVE.updated_at.slice(11)+' 실시간',live:1});if(!u.cms)u.cms=[];p.up=u;}}
 async function loadLive(){try{const r=await fetch('live.json?v='+Date.now(),{cache:'no-store'});if(r.ok){LIVE=await r.json();applyLive();const y=scrollY;render();scrollTo(0,y);}}catch(e){}}
 function liveBadge(){if(!LIVE)return '';const bad=Object.entries(LIVE.accounts||{}).filter(([k,v])=>!v.ok).map(([k])=>k);return '<div style="position:fixed;right:14px;bottom:14px;z-index:50;background:'+(bad.length?'#b91c1c':'#1d4ed8')+';color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)">실시간 현황 '+LIVE.updated_at.slice(5)+' 기준 (10분마다)'+(bad.length?' · 읽기 실패: '+bad.join(', '):'')+'</div>';}
+function warm(){const T=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+return `<h2>다계정 웜업 <span class="pill warn">가입 전</span><span class="pill a">판정 12/30</span></h2>
+<div class="cols">
+<div class="note" style="border-left:4px solid var(--a)"><b>12/16 결정</b> (도땅이 "여러 계정을 안정적으로 먼저 운영하자")<ul><li>새 계정을 2주 동안 링크 없이 키워서 조회가 정상으로 나오는 계정을 먼저 만든다</li><li>링크 글은 15일차부터, 하루 1개로 시작</li><li>myhome 회복(A)은 그대로 같이 굴린다</li></ul></div>
+<div class="note"><b>아직 정할 것</b><ul><li>새 계정 수: 우땅이 추천 2개 (myhome 포함 총 3개)</li><li>공기계 유무와 기종 (아이폰이면 맥 미러링으로 우땅이가 올릴 수 있음)</li><li>계정별 주제: 15일차 전까지</li><li>15일차 API: 지금 앱 vs 새 앱 (지금 앱은 정지된 지니가 연결됐던 앱)</li></ul></div>
+</div>
+<h3 style="margin-top:22px">계정 현황</h3>
+${T(['계정','상태','기기','메일','시작일','주제','링크 시작'],[
+['myhome_mytaste','<span class="pill warn">회복 A</span>','서버 API (브라우저 로그인 안 함)','기존','12/16','미정','A 통과 시 (12/22~12/30 판정)'],
+['새 계정 1','<span class="pill">가입 전</span>','공기계 (확인 중)','새 Gmail','가입일','15일차 전 결정','가입일 + 14일'],
+['새 계정 2','<span class="pill">가입 전</span>','공기계 (확인 중)','새 Gmail','가입일','15일차 전 결정','가입일 + 14일']])}
+<h3 style="margin-top:22px">2주 일정</h3>
+${T(['기간','하루 글','링크','할 것'],[
+['1~7일','1~2개 (일상·정보)','0','좋아요·팔로우는 손으로 조금씩. 프로필 사진은 직접 찍은 것'],
+['8~14일','2~3개','0','글 사이 1시간 이상'],
+['15일~','3~4개','하루 1개부터 (전체 30% 이하)','링크는 자기 답글에, PR 문구 맨 앞. API 자동 게시로 전환']])}
+<h3 style="margin-top:22px">계정 규칙</h3>
+${T(['#','규칙','이유'],[
+['1','계정마다 새 Gmail. aza+숫자 같은 회사 메일 별칭 금지','정지 계정과 같은 메일함으로 보임'],
+['2','계정끼리 팔로우·좋아요·댓글 0, 같은 글 돌려 쓰기 금지','계정끼리 맞춰 운영하면 조직적 행위 규정에 걸림 (지니 정지 사유)'],
+['3','한 계정은 한 기기에서 로그인 유지. 우땅이 브라우저 재로그인 금지','반복 새 기기 로그인·캡차는 봇 신호'],
+['4','AI 사진 안 씀. 쓰면 AI 레이블 필수','12/2부터 표시 없는 사실적 AI 이미지는 추천 제외'],
+['5','지인·후기인 척 금지 ("동생이 알려줌", "써보니")','사기·기만 규정'],
+['6','글 지우고 다시 올리기 금지','재게시 후 정지 사례'],
+['7','2주 동안 링크 0, 이후 링크 글 30% 이하','새 계정 첫 링크 후 정지 사례 다수'],
+['8','계정 사고팔기 금지','Meta 스팸 규정에 명시']])}
+<h3 style="margin-top:22px">누가 뭘 해</h3>
+${T(['누구','할 일'],[
+['우땅이','계정별 매일 초안 (이 탭 아래에 날짜별로), 조회 기록, 12/19 중간 확인, 12/30 판정, myhome 회복 운영'],
+['도땅이','공기계에서 가입 (휴대폰 인증), 처음 2주 초안 복붙 게시 (계정당 하루 1~2분), 가입 때 "인스타 없이 이메일 가입" 메뉴 확인']])}
+<h3 style="margin-top:22px">판정 기준 <span class="pill">우땅이 제안, 추정치</span></h3>
+${T(['언제','무엇을 봐','통과','다시 봄'],[
+['7일차','비팔로워 조회 (인사이트)','글 중간값 30 이상','중간값 10 미만이면 규칙 위반 점검'],
+['14일차','최근 7일 글 조회','중간값 30 이상 또는 100 넘는 글 1개 이상 → 링크 시작','미달이면 1주 연장'],
+['12/30','계정별 종합','링크 클릭이 붙기 시작하면 계속','저품질이 안 풀리면 그 계정만 정리']])}
+<h3 style="margin-top:22px">조회 기록</h3>
+${T(['날짜','계정','글','조회','비팔로워','메모'],[['가입 후 채움','','','','','']])}
+<div class="note" style="margin-top:14px"><b>근거 메모</b><ul><li>웜업 공식 기간은 없음. 경험담 다수가 1~2주 (한국 블로그 1~2주, 일본 note 첫 1~2주, 레딧 1~2주)</li><li>저품질 회복은 3일~4주가 많고 심하면 1~3개월</li><li>기기만 바꾸는 꾸미기(안티디텍트 브라우저, 에뮬레이터)는 효과 불확실, 비추</li></ul></div>`;}
+
 function render(){nav();const r=location.hash||'#/';let html;
- if(r.startsWith('#/h/'))html=detail(decodeURIComponent(r.slice(4)));else if(r.startsWith('#/posts'))html=posts(r);else if(r==='#/comments')html=comments();else if(r==='#/data')html=data();else if(r==='#/book')html=book();else if(r==='#/rules')html=rules();else html=home();
+ if(r.startsWith('#/h/'))html=detail(decodeURIComponent(r.slice(4)));else if(r.startsWith('#/posts'))html=posts(r);else if(r==='#/comments')html=comments();else if(r==='#/data')html=data();else if(r==='#/book')html=book();else if(r==='#/rules')html=rules();else if(r==='#/warm')html=warm();else html=home();
  $('#app').innerHTML=html+liveBadge();}
 $('#ex').onchange=e=>{EX=e.target.checked;render();};window.onhashchange=()=>{render();scrollTo(0,0)};render();loadLive();setInterval(loadLive,120000);
 </script></body></html>
