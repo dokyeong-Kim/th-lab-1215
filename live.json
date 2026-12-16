@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16 12:20",
+ "updated_at": "2026-12-16 12:30",
  "source": "Threads API (ttangi-agent, 10분마다)",
  "accounts": {
   "hommie_jini": {
@@ -69,7 +69,8 @@
      "replies": 1,
      "reposts": 0,
      "quotes": 0,
-     "shares": 0
+     "shares": 0,
+     "v24": 0
     },
     {
      "shortcode": "Dg8vh2mEhQn",
