@@ -13,18 +13,18 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}a{c
 .tabs button.on{background:var(--y);color:#222;border-color:var(--y)}#lock{max-width:360px;margin:20vh auto;text-align:center}
 #lock input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
 pre{white-space:pre-wrap;font-size:13px;line-height:1.6;font-family:inherit;color:var(--tx);margin:0}.ok{color:var(--g)}.bad{color:var(--r)}
-.board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:10px;margin-top:10px;overflow-x:auto}
-.col{background:#13161c;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}.col h3{margin:0 0 8px;font-size:14px;color:var(--y)}
+.board{margin-top:10px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.step{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.step span{background:#13161c;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px}.step span.has{border-color:var(--y);color:var(--y)}
+.col{background:#13161c;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.col h3{margin:0 0 8px;font-size:14px;color:var(--y)}
 .it{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;font-size:13.5px}.it.sel-ok{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
 .it.sel-edit{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}.it.sel-drop{opacity:.45}.it .t{font-weight:600;margin:2px 0}
 .st{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;margin-left:4px}.st.w{background:#4a3b12;color:var(--y)}.st.m{background:#1f2f45;color:#8ab4ff}.st.d{background:#173a27;color:var(--g)}
-.btns{display:flex;gap:6px;margin-top:8px}.btns button,.bar2 button,.chips button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#222733;color:var(--tx);padding:5px 9px;font-size:13px}
+.btns{display:flex;gap:6px;margin-top:8px}.btns button{flex:1;white-space:nowrap}.btns button,.bar2 button,.chips button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#222733;color:var(--tx);padding:5px 9px;font-size:13px}
 .btns button.on{background:var(--y);color:#222}.bar2{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}.bar2 button{width:100%;padding:9px;font-weight:700;background:var(--p);border:0;color:#fff}
 .bar2 button:disabled{background:#3a3f4a;color:var(--mut)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.chips button.on{background:var(--y);color:#222;border-color:var(--y)}
 .pv{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.pv img{width:72px;border-radius:6px;cursor:zoom-in;border:1px solid var(--line)}.why{color:var(--mut);font-size:12.5px;margin-top:4px}
 .note{color:var(--y);font-size:12.5px;margin-top:4px}#big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9}#big img{max-height:92vh;max-width:92vw}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g);color:#111;padding:10px 16px;border-radius:10px;font-weight:700;z-index:10}
-@media(max-width:800px){.board{grid-template-columns:1fr}}
+
 </style></head><body>
 <div id="lock"><h1>두뇌퀴즈 PM</h1><p class="mut">비밀번호</p><input id="pw" type="password" autocomplete="current-password" autofocus><p id="err" class="bad"></p></div>
 <div class="wrap" id="app" hidden></div>
@@ -56,10 +56,11 @@ if(!CUR){const w=P.find(p=>waitN(p));CUR=(w||P[P.length-1]).target}
 const p=P.find(x=>x.target==CUR)||P[P.length-1],its=(p.shorts||[]).concat(p.longs||[]),sc=(D.report.sched||[]).find(x=>x.date==p.target);
 let h=`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.target}" class="${x.target==CUR?'on':''}">${x.target.slice(5)} ${waitN(x)?'👀'+waitN(x):''}</button>`).join('')}</div>
 <div class="mut" style="margin-top:8px">${p.target} · 상태: ${esc(p.status||'')}${sc?` · 예약 쇼츠 ${sc.shorts}/6 · 롱폼 ${sc.long}/1`:''} · 버튼 누르면 1분 안에 우땅이가 시작해</div><div class="board">`;
-COLS.forEach((c,ci)=>{const L=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci);h+=`<div class="col"><h3>${c} <span class="mut">${L.length}</span></h3>${L.map(i=>card(i,p.target)).join('')||'<div class="mut">-</div>'}`;
+h+=`<div class="step">${COLS.map((c,ci)=>{const n=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci).length;return `<span class="${n?'has':''}">${c} ${n}</span>`}).join('<span style="border:0;padding:4px 0">→</span>')}</div>`;
+COLS.forEach((c,ci)=>{const L=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci);if(!L.length)return;h+=`<div class="col"><h3>${c} <span class="mut">${L.length}개</span></h3><div class="cards">${L.map(i=>card(i,p.target)).join('')}</div>`;
 Object.keys(ACTS).filter(st=>STG[st][0]==ci).forEach(st=>{const W=its.filter(i=>i.stage==st);if(!W.length||SENT[p.target+'|'+st])return;const ch=W.filter(i=>SEL[p.target+'|'+i.code]);
-const cnt=v=>ch.filter(i=>SEL[p.target+'|'+i.code][0]==v).length;h+=`<div class="bar2"><div class="mut">✅${cnt('ok')} ✏️${cnt('edit')}${st=='plan'?' ❌'+cnt('drop'):''} · 남은 ${W.length-ch.length}개</div><button data-send="${st}" ${ch.length<W.length||!cnt('ok')&&!cnt('edit')?'disabled':''}>${ACTS[st][1]}</button></div>`});h+='</div>'});
-const dr=its.filter(i=>i.stage=='drop');if(dr.length)h+=`</div><div class="mut" style="margin-top:8px">빠진 것: ${dr.map(i=>esc(i.code+' '+i.title)).join(' · ')}</div>`;else h+='</div>';return h}
+const cnt=v=>ch.filter(i=>SEL[p.target+'|'+i.code][0]==v).length;h+=`<div class="bar2"><div class="mut">✅ ${cnt('ok')} · ✏️ ${cnt('edit')}${st=='plan'?' · ❌ '+cnt('drop'):''} · 아직 안 고른 것 ${W.length-ch.length}개 (다 고르면 버튼이 켜져)</div><button data-send="${st}" ${ch.length<W.length||!cnt('ok')&&!cnt('edit')?'disabled':''}>${ACTS[st][1]}</button></div>`});h+='</div>'});
+const dr=its.filter(i=>i.stage=='drop');if(dr.length)h+=`<div class="mut" style="margin-top:8px">빠진 것: ${dr.map(i=>esc(i.code+' '+i.title)).join(' · ')}</div>`;return h+'</div>'}
 async function send(st){const p=D.props.find(x=>x.target==CUR),its=(p.shorts||[]).concat(p.longs||[]).filter(i=>i.stage==st),picks={};its.forEach(i=>picks[i.code]=SEL[CUR+'|'+i.code]);
 const body={date:CUR,action:ACTS[st][0],picks,ts:new Date().toISOString()},txt=JSON.stringify(body),b=btoa(String.fromCharCode(...new TextEncoder().encode(txt)));
 const name=`cmd/${CUR}-${ACTS[st][0]}-${Date.now()}.json`;const r=await fetch(`https://api.github.com/repos/${D.inbox.repo}/contents/${name}`,{method:'PUT',headers:{Authorization:'Bearer '+D.inbox.token,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'dashboard '+body.action,content:b})});
