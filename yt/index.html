@@ -43,8 +43,8 @@ const esa=s=>esc(s).replace(/"/g,'&quot;');
 async function img(el,p){try{const k=await crypto.subtle.importKey('raw',b64(p.k),'AES-GCM',false,['decrypt']);const buf=await (await fetch(p.u)).arrayBuffer();
 const pl=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(p.iv)},k,buf);el.src=URL.createObjectURL(new Blob([pl],{type:'image/jpeg'}))}catch(e){el.alt='그림 못 읽음'}}
 function waitN(p){return (p.shorts||[]).concat(p.longs||[]).filter(i=>STG[i.stage]&&STG[i.stage][1]=='w').length}
-function card(it,date){const s=STG[it.stage]||[0,'m',it.stage],key=date+'|'+it.code,sel=SEL[key],w=ACTS[it.stage]&&!SENT[date+'|'+it.stage];
-return `<div class="it ${sel?'sel-'+sel[0]:''}"><b>${esc(it.code)}</b> <span class="tag">${esc(it.type||(it.code[0]=='L'?'롱폼':''))}</span><span class="st ${SENT[date+'|'+it.stage]?'m':s[1]}">${SENT[date+'|'+it.stage]?'보냄 ⏳':s[2]}</span>
+function card(it,date){const s=STG[it.stage]||[0,'m',it.stage],key=date+'|'+it.code,sel=SEL[key],sent=SENT[key]===it.stage,w=ACTS[it.stage]&&!sent;
+return `<div class="it ${sel?'sel-'+sel[0]:''}"><b>${esc(it.code)}</b> <span class="tag">${esc(it.type||(it.code[0]=='L'?'롱폼':''))}</span><span class="st ${sent?'m':s[1]}">${sent?'보냄 ⏳':s[2]}</span>
 <div class="t">${esc(it.title)}</div><div class="mut">${esc(it.fmt||it.concept||'')}${it.answer?' · 정답: '+esc(it.answer):''}</div>
 ${it.time||it.publish_at?`<div class="mut">🕒 ${esc(it.time||it.publish_at)}</div>`:''}${it.video_id?`<div>${yt(it.video_id,'영상 열기')}</div>`:''}
 ${(()=>{const u=((D.usage||{}).items||[]).find(x=>x.date==date&&x.code==it.code);return u?`<div class="mut">🪙 ${K(u.tokens)} 토큰 · $${u.usd.toFixed(2)} (약 ${u.krw.toLocaleString()}원)</div>`:''})()}${it.note?`<div class="note">✏️ ${esc(it.note)}</div>`:''}${sel&&sel[1]?`<div class="note">✏️ 보낼 메모: ${esc(sel[1])}</div>`:''}
@@ -58,13 +58,13 @@ let h=`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.targ
 <div class="mut" style="margin-top:8px">${p.target} · 상태: ${esc(p.status||'')}${sc?` · 예약 쇼츠 ${sc.shorts}/6 · 롱폼 ${sc.long}/1`:''} · 버튼 누르면 1분 안에 우땅이가 시작해</div><div class="board">`;
 h+=`<div class="step">${COLS.map((c,ci)=>{const n=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci).length;return `<span class="${n?'has':''}">${c} ${n}</span>`}).join('<span style="border:0;padding:4px 0">→</span>')}</div>`;
 COLS.forEach((c,ci)=>{const L=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci);if(!L.length)return;h+=`<div class="col"><h3>${c} <span class="mut">${L.length}개</span></h3><div class="cards">${L.map(i=>card(i,p.target)).join('')}</div>`;
-Object.keys(ACTS).filter(st=>STG[st][0]==ci).forEach(st=>{const W=its.filter(i=>i.stage==st);if(!W.length||SENT[p.target+'|'+st])return;const ch=W.filter(i=>SEL[p.target+'|'+i.code]);
-const cnt=v=>ch.filter(i=>SEL[p.target+'|'+i.code][0]==v).length;h+=`<div class="bar2"><div class="mut">✅ ${cnt('ok')} · ✏️ ${cnt('edit')}${st=='plan'?' · ❌ '+cnt('drop'):''} · 아직 안 고른 것 ${W.length-ch.length}개 (다 고르면 버튼이 켜져)</div><button data-send="${st}" ${ch.length<W.length||!cnt('ok')&&!cnt('edit')?'disabled':''}>${ACTS[st][1]}</button></div>`});h+='</div>'});
+Object.keys(ACTS).filter(st=>STG[st][0]==ci).forEach(st=>{const W=its.filter(i=>i.stage==st&&SENT[p.target+'|'+i.code]!==st);if(!W.length)return;const ch=W.filter(i=>SEL[p.target+'|'+i.code]);
+const cnt=v=>ch.filter(i=>SEL[p.target+'|'+i.code][0]==v).length;h+=`<div class="bar2"><div class="mut">✅ ${cnt('ok')} · ✏️ ${cnt('edit')}${st=='plan'?' · ❌ '+cnt('drop'):''} · 안 고른 ${W.length-ch.length}개는 보류 (이 단계에 그대로 남아)</div><button data-send="${st}" ${ch.length?'':'disabled'}>${ACTS[st][1]} (${ch.length}개)</button></div>`});h+='</div>'});
 const dr=its.filter(i=>i.stage=='drop');if(dr.length)h+=`<div class="mut" style="margin-top:8px">빠진 것: ${dr.map(i=>esc(i.code+' '+i.title)).join(' · ')}</div>`;return h+'</div>'}
-async function send(st){const p=D.props.find(x=>x.target==CUR),its=(p.shorts||[]).concat(p.longs||[]).filter(i=>i.stage==st),picks={};its.forEach(i=>picks[i.code]=SEL[CUR+'|'+i.code]);
+async function send(st){const p=D.props.find(x=>x.target==CUR),its=(p.shorts||[]).concat(p.longs||[]).filter(i=>i.stage==st&&SEL[CUR+'|'+i.code]&&SENT[CUR+'|'+i.code]!==st),picks={};its.forEach(i=>picks[i.code]=SEL[CUR+'|'+i.code]);
 const body={date:CUR,action:ACTS[st][0],picks,ts:new Date().toISOString()},txt=JSON.stringify(body),b=btoa(String.fromCharCode(...new TextEncoder().encode(txt)));
 const name=`cmd/${CUR}-${ACTS[st][0]}-${Date.now()}.json`;const r=await fetch(`https://api.github.com/repos/${D.inbox.repo}/contents/${name}`,{method:'PUT',headers:{Authorization:'Bearer '+D.inbox.token,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'dashboard '+body.action,content:b})});
-if(r.ok){SENT[CUR+'|'+st]=1;toast('보냈어! 1분 안에 시작해 ⏳')}else toast('전송 실패 '+r.status+' (DM으로 답장해 줘)');show(0)}
+if(r.ok){its.forEach(i=>{SENT[CUR+'|'+i.code]=st;delete SEL[CUR+'|'+i.code]});toast(`${its.length}개 보냈어! 1분 안에 시작해 ⏳ (나머지는 보류)`)}else toast('전송 실패 '+r.status+' (DM으로 답장해 줘)');show(0)}
 function toast(t){const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
 function wire(){document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{CUR=b.dataset.d;show(0)});
 document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;if(v=='edit'){const m=prompt('어떻게 고칠까? (예: 「주」 말고 「산」으로)',(SEL[k]||[])[1]||'');if(m===null)return;SEL[k]=['edit',m]}else SEL[k]=SEL[k]&&SEL[k][0]==v?undefined:[v];if(!SEL[k])delete SEL[k];show(0)});
