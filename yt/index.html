@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>두뇌퀴즈 PM</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--tx:#e8eaf0;--mut:#9aa3b2;--y:#ffd86b;--p:#ff6fb5;--g:#5fd38d;--r:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px;color:var(--y)}
+.mut{color:var(--mut);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.kpi b{display:block;font-size:24px}
+.card{margin:12px 0}table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}a{color:#8ab4ff;text-decoration:none}.tag{display:inline-block;padding:1px 7px;border-radius:6px;background:#2a2f3a;font-size:12px;color:var(--mut)}
+.al{padding:6px 0;border-bottom:1px dashed var(--line)}.bar{height:8px;background:var(--p);border-radius:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tabs button.on{background:var(--y);color:#222;border-color:var(--y)}#lock{max-width:360px;margin:20vh auto;text-align:center}
+#lock input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+pre{white-space:pre-wrap;font:13px/1.6 inherit;color:var(--tx);margin:0}.ok{color:var(--g)}.bad{color:var(--r)}
+</style></head><body>
+<div id="lock"><h1>두뇌퀴즈 PM</h1><p class="mut">비밀번호</p><input id="pw" type="password" autocomplete="current-password" autofocus><p id="err" class="bad"></p></div>
+<div class="wrap" id="app" hidden></div>
+<script>
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(pw){const e=await (await fetch('data.enc.json?'+Date.now())).json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations:e.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},k,b64(e.ct))))}
+const K=n=>n==null?'-':n>=10000?(n/10000).toFixed(1)+'만':n.toLocaleString();const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const yt=(id,t)=>`<a href="https://youtu.be/${id}" target="_blank">${esc(t)}</a>`;
+function render(d){const r=d.report,L=r.llm||{};const tabs=['오늘','성과','경쟁','소재','레슨런'];
+let h=`<h1>60대부터 두뇌퀴즈 · PM 대시보드</h1><div class="mut">보고 ${esc(r.ts).slice(0,16).replace('T',' ')} · 수집 ${esc(r.collected).slice(0,16).replace('T',' ')} · 대시보드 갱신 ${esc(d.built).slice(0,16).replace('T',' ')}</div>
+<div class="grid"><div class="kpi"><span class="mut">구독자</span><b>${K(r.subs)}</b></div><div class="kpi"><span class="mut">어제 업로드</span><b>${r.y_list.length}편</b></div>
+<div class="kpi"><span class="mut">어제 최고</span><b>${K((r.y_list[0]||{}).views)}</b></div><div class="kpi"><span class="mut">YPP</span><b style="font-size:15px">${esc((r.mon||{}).ypp||'-')}</b></div></div>
+<div class="tabs">${tabs.map((t,i)=>`<button data-t="${i}" class="${i?'':'on'}">${t}</button>`).join('')}</div><div id="tab"></div>`;
+document.getElementById('app').innerHTML=h;
+const T=[()=>`<div class="card"><h2>특이사항</h2>${(r.alerts.length?r.alerts:['없음']).map(a=>`<div class="al">${esc(a)}</div>`).join('')}${(L.our_read||[]).map(a=>`<div class="al mut">↳ ${esc(a)}</div>`).join('')}</div>
+<div class="card"><h2>예약 현황 (장부)</h2><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th></tr>${r.sched.map(s=>`<tr><td>${s.date}</td><td class="${s.shorts<6?'bad':'ok'}">${s.shorts}/6</td><td>${s.long}/1</td></tr>`).join('')}</table></div>
+<div class="card"><h2>수익화</h2><pre>${esc(['YPP: '+((r.mon||{}).ypp||'-')+' (확인 '+((r.mon||{}).checked||'-')+')',...((r.mon||{}).lines||[])].join('\n'))}</pre></div>
+<div class="card"><h2>구독자 추이</h2>${spark(d.subs)}</div>`,
+()=>`<div class="card"><h2>어제 올린 영상</h2><table><tr><th>제목</th><th>포맷</th><th>조회</th><th>경과</th></tr>${r.y_list.map(v=>`<tr><td>${yt(v.id,v.title)}</td><td><span class="tag">${esc(v.fmt)}</span></td><td class="n">${K(v.views)}</td><td class="n">${Math.round(v.age_h)}h</td></tr>`).join('')}</table></div>
+<div class="card"><h2>포맷 점수표 (최근 14일 쇼츠)</h2><table><tr><th>포맷</th><th>편수</th><th>중간값</th><th></th><th>최고</th></tr>${r.scorecard.map(s=>`<tr><td>${esc(s.fmt)}</td><td class="n">${s.n}</td><td class="n">${K(s.median)}</td><td style="width:30%"><div class="bar" style="width:${Math.min(100,s.median/(r.scorecard[0].median||1)*100)}%"></div></td><td class="mut">${esc(s.best)} ${K(s.best_views)}</td></tr>`).join('')}</table></div>
+<div class="card"><h2>최근 영상 전체</h2><table><tr><th>제목</th><th>포맷</th><th>조회</th><th>24h</th><th>경과</th></tr>${d.videos.map(v=>`<tr><td>${yt(v.id,v.title)}</td><td><span class="tag">${esc(v.fmt)}</span></td><td class="n">${K(v.views)}</td><td class="n">${K(v.v24)}</td><td class="n">${v.age_h>48?Math.round(v.age_h/24)+'일':Math.round(v.age_h)+'h'}</td></tr>`).join('')}</table></div>`,
+()=>`<div class="card"><h2>터진 이유 → 우리 적용</h2>${(L.why||[]).map(w=>`<div class="al"><b>${esc(w.title)}</b> <span class="mut">${K(w.views)}</span><br>이유: ${esc(w.reason)}<br>적용: ${esc(w.apply)}</div>`).join('')||'<span class="mut">없음</span>'}</div>
+<div class="card"><h2>경쟁 채널 평소 대비 터진 영상 (10일 이내, 3배↑)</h2><table><tr><th>채널</th><th>제목</th><th>조회</th><th>배수</th></tr>${r.outliers.map(o=>`<tr><td>${esc(o.ch)}</td><td>${yt(o.id,o.title)}</td><td class="n">${K(o.views)}</td><td class="n">${o.x}배</td></tr>`).join('')}</table></div>
+<div class="card"><h2>이번 주 검색 상위 (남의 채널)</h2><table><tr><th>검색어</th><th>제목</th><th>채널</th><th>조회</th></tr>${r.trend.map(o=>`<tr><td class="mut">${esc(o.q)}</td><td>${yt(o.id,o.title)}</td><td>${esc(o.ch)}</td><td class="n">${K(o.views)}</td></tr>`).join('')}</table></div>`,
+()=>`<div class="card"><h2>소재 후보 → ${esc(r.target)} <span class="tag">${esc((d.proposal||{}).status||'')}</span></h2><table><tr><th>코드</th><th>포맷</th><th>문제</th><th>정답</th><th>근거</th></tr>${(L.shorts||[]).map(s=>`<tr><td><b>${s.code}</b><br><span class="tag">${esc(s.type)}</span></td><td>${esc(s.fmt)}</td><td>${esc(s.title)}</td><td>${esc(s.answer)}</td><td class="mut">${esc(s.why)}</td></tr>`).join('')}${(L.longs||[]).map(s=>`<tr><td><b>${s.code}</b></td><td>롱폼</td><td>${esc(s.title)}<br><span class="mut">${esc(s.concept)}</span></td><td></td><td class="mut">${esc(s.why)}</td></tr>`).join('')}</table><p class="mut">컨펌은 우땅봇 DM에 답장 (예: S1 S2 S3 S5 S6 S8 / L1)</p></div>
+<div class="card"><h2>컨펌 기록</h2><table>${d.decisions.slice(-15).reverse().map(x=>`<tr><td class="mut">${esc(x.ts).slice(5,16).replace('T',' ')}</td><td>${esc(x.stage)}</td><td>${esc(x.date)}</td><td>${esc(x.user)}</td></tr>`).join('')||'<tr><td class="mut">아직 없음</td></tr>'}</table></div>`,
+()=>`<div class="card"><h2>레슨런 (확정 규칙)</h2><pre>${esc(d.lessons)}</pre></div><div class="card"><h2>규칙 후보 (승인 대기)</h2>${d.cands.map(c=>`<div class="al">${esc(c.rule)} <span class="mut">← ${esc(c.user)}</span></div>`).join('')||'<span class="mut">없음</span>'}</div><div class="card"><h2>사고 기록</h2>${d.incidents.map(c=>`<div class="al bad">${esc(c.ts).slice(0,10)} ${esc(c.what)}</div>`).join('')||'<span class="mut">없음</span>'}</div>`];
+const show=i=>{document.getElementById('tab').innerHTML=T[i]();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i))};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(+b.dataset.t));show(0)}
+function spark(s){if(!s||s.length<2)return '<span class="mut">데이터 쌓는 중 (하루 4번 수집)</span>';const v=s.map(x=>x.subs),mn=Math.min(...v),mx=Math.max(...v),W=600,H=80;
+const p=v.map((y,i)=>`${i/(v.length-1)*W},${H-(mx==mn?H/2:(y-mn)/(mx-mn)*H)}`).join(' ');return `<svg viewBox="0 0 ${W} ${H+4}" style="width:100%;height:90px"><polyline fill="none" stroke="#ffd86b" stroke-width="2" points="${p}"/></svg><div class="mut">${K(mn)} → ${K(mx)} (${esc(s[0].ts).slice(5,10)} ~ ${esc(s[s.length-1].ts).slice(5,10)})</div>`}
+async function go(pw){try{const d=await dec(pw);localStorage.setItem('ytpm',pw);document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;render(d)}catch(e){document.getElementById('err').textContent='비밀번호가 달라요';localStorage.removeItem('ytpm')}}
+document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')go(e.target.value)});const sv=localStorage.getItem('ytpm');if(sv)go(sv);
+</script></body></html>
