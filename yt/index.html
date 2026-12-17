@@ -13,6 +13,18 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}a{c
 .tabs button.on{background:var(--y);color:#222;border-color:var(--y)}#lock{max-width:360px;margin:20vh auto;text-align:center}
 #lock input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
 pre{white-space:pre-wrap;font-size:13px;line-height:1.6;font-family:inherit;color:var(--tx);margin:0}.ok{color:var(--g)}.bad{color:var(--r)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:10px;margin-top:10px;overflow-x:auto}
+.col{background:#13161c;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}.col h3{margin:0 0 8px;font-size:14px;color:var(--y)}
+.it{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;font-size:13.5px}.it.sel-ok{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.it.sel-edit{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}.it.sel-drop{opacity:.45}.it .t{font-weight:600;margin:2px 0}
+.st{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;margin-left:4px}.st.w{background:#4a3b12;color:var(--y)}.st.m{background:#1f2f45;color:#8ab4ff}.st.d{background:#173a27;color:var(--g)}
+.btns{display:flex;gap:6px;margin-top:8px}.btns button,.bar2 button,.chips button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#222733;color:var(--tx);padding:5px 9px;font-size:13px}
+.btns button.on{background:var(--y);color:#222}.bar2{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}.bar2 button{width:100%;padding:9px;font-weight:700;background:var(--p);border:0;color:#fff}
+.bar2 button:disabled{background:#3a3f4a;color:var(--mut)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.chips button.on{background:var(--y);color:#222;border-color:var(--y)}
+.pv{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.pv img{width:72px;border-radius:6px;cursor:zoom-in;border:1px solid var(--line)}.why{color:var(--mut);font-size:12.5px;margin-top:4px}
+.note{color:var(--y);font-size:12.5px;margin-top:4px}#big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9}#big img{max-height:92vh;max-width:92vw}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g);color:#111;padding:10px 16px;border-radius:10px;font-weight:700;z-index:10}
+@media(max-width:800px){.board{grid-template-columns:1fr}}
 </style></head><body>
 <div id="lock"><h1>두뇌퀴즈 PM</h1><p class="mut">비밀번호</p><input id="pw" type="password" autocomplete="current-password" autofocus><p id="err" class="bad"></p></div>
 <div class="wrap" id="app" hidden></div>
@@ -23,26 +35,61 @@ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations
 return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},k,b64(e.ct))))}
 const K=n=>n==null?'-':n>=10000?(n/10000).toFixed(1)+'만':n.toLocaleString();const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const yt=(id,t)=>`<a href="https://youtu.be/${id}" target="_blank">${esc(t)}</a>`;
-function render(d){const r=d.report,L=r.llm||{};const tabs=['오늘','성과','경쟁','소재','레슨런'];
-let h=`<h1>60대부터 두뇌퀴즈 · PM 대시보드</h1><div class="mut">보고 ${esc(r.ts).slice(0,16).replace('T',' ')} · 수집 ${esc(r.collected).slice(0,16).replace('T',' ')} · 대시보드 갱신 ${esc(d.built).slice(0,16).replace('T',' ')}</div>
-<div class="grid"><div class="kpi"><span class="mut">구독자</span><b>${K(r.subs)}</b></div><div class="kpi"><span class="mut">어제 업로드</span><b>${r.y_list.length}편</b></div>
-<div class="kpi"><span class="mut">어제 최고</span><b>${K((r.y_list[0]||{}).views)}</b></div><div class="kpi"><span class="mut">YPP</span><b style="font-size:15px">${esc((r.mon||{}).ypp||'-')}</b></div></div>
+const STG={plan:[0,'w','컨펌 대기 👀'],img_make:[1,'m','이미지 만드는 중 ⏳'],img_wait:[1,'w','컨펌 대기 👀'],vid_make:[2,'m','영상 만드는 중 ⏳'],up_wait:[2,'w','컨펌 대기 👀'],up_make:[3,'m','예약 올리는 중 ⏳'],scheduled:[3,'d','예약됨'],live:[4,'d','공개']};
+const COLS=['① 소재 기획','② 이미지','③ 영상 · 업로드','④ 예약','⑤ 공개'];
+const ACTS={plan:['plan','컨펌 보내기 → 이미지 만들기',true],img_wait:['image','🎬 영상 생성',false],up_wait:['upload','📅 예약 올리기',false]};
+let D,SEL={},CUR=null,SENT={};
+const esa=s=>esc(s).replace(/"/g,'&quot;');
+async function img(el,p){try{const k=await crypto.subtle.importKey('raw',b64(p.k),'AES-GCM',false,['decrypt']);const buf=await (await fetch(p.u)).arrayBuffer();
+const pl=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(p.iv)},k,buf);el.src=URL.createObjectURL(new Blob([pl],{type:'image/jpeg'}))}catch(e){el.alt='그림 못 읽음'}}
+function waitN(p){return (p.shorts||[]).concat(p.longs||[]).filter(i=>STG[i.stage]&&STG[i.stage][1]=='w').length}
+function card(it,date){const s=STG[it.stage]||[0,'m',it.stage],key=date+'|'+it.code,sel=SEL[key],w=ACTS[it.stage]&&!SENT[date+'|'+it.stage];
+return `<div class="it ${sel?'sel-'+sel[0]:''}"><b>${esc(it.code)}</b> <span class="tag">${esc(it.type||(it.code[0]=='L'?'롱폼':''))}</span><span class="st ${SENT[date+'|'+it.stage]?'m':s[1]}">${SENT[date+'|'+it.stage]?'보냄 ⏳':s[2]}</span>
+<div class="t">${esc(it.title)}</div><div class="mut">${esc(it.fmt||it.concept||'')}${it.answer?' · 정답: '+esc(it.answer):''}</div>
+${it.time||it.publish_at?`<div class="mut">🕒 ${esc(it.time||it.publish_at)}</div>`:''}${it.video_id?`<div>${yt(it.video_id,'영상 열기')}</div>`:''}
+${it.note?`<div class="note">✏️ ${esc(it.note)}</div>`:''}${sel&&sel[1]?`<div class="note">✏️ 보낼 메모: ${esc(sel[1])}</div>`:''}
+<details><summary class="mut">근거</summary><div class="why">${esc(it.why)}</div></details>
+${(it.previews||[]).length?`<div class="pv">${it.previews.map((p,i)=>`<img data-pv="${esa(key)}|${i}" alt="불러오는 중">`).join('')}</div>`:''}
+${w?`<div class="btns"><button data-k="${esa(key)}" data-v="ok" class="${sel&&sel[0]=='ok'?'on':''}">✅ 좋아</button><button data-k="${esa(key)}" data-v="edit" class="${sel&&sel[0]=='edit'?'on':''}">✏️ 수정</button>${it.stage=='plan'?`<button data-k="${esa(key)}" data-v="drop" class="${sel&&sel[0]=='drop'?'on':''}">❌ 빼기</button>`:''}</div>`:''}</div>`}
+function board(){const P=D.props||[];if(!P.length)return '<div class="card mut">아직 진행 중인 날짜가 없어</div>';
+if(!CUR){const w=P.find(p=>waitN(p));CUR=(w||P[P.length-1]).target}
+const p=P.find(x=>x.target==CUR)||P[P.length-1],its=(p.shorts||[]).concat(p.longs||[]),sc=(D.report.sched||[]).find(x=>x.date==p.target);
+let h=`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.target}" class="${x.target==CUR?'on':''}">${x.target.slice(5)} ${waitN(x)?'👀'+waitN(x):''}</button>`).join('')}</div>
+<div class="mut" style="margin-top:8px">${p.target} · 상태: ${esc(p.status||'')}${sc?` · 예약 쇼츠 ${sc.shorts}/6 · 롱폼 ${sc.long}/1`:''} · 버튼 누르면 1분 안에 우땅이가 시작해</div><div class="board">`;
+COLS.forEach((c,ci)=>{const L=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci);h+=`<div class="col"><h3>${c} <span class="mut">${L.length}</span></h3>${L.map(i=>card(i,p.target)).join('')||'<div class="mut">-</div>'}`;
+Object.keys(ACTS).filter(st=>STG[st][0]==ci).forEach(st=>{const W=its.filter(i=>i.stage==st);if(!W.length||SENT[p.target+'|'+st])return;const ch=W.filter(i=>SEL[p.target+'|'+i.code]);
+const cnt=v=>ch.filter(i=>SEL[p.target+'|'+i.code][0]==v).length;h+=`<div class="bar2"><div class="mut">✅${cnt('ok')} ✏️${cnt('edit')}${st=='plan'?' ❌'+cnt('drop'):''} · 남은 ${W.length-ch.length}개</div><button data-send="${st}" ${ch.length<W.length||!cnt('ok')&&!cnt('edit')?'disabled':''}>${ACTS[st][1]}</button></div>`});h+='</div>'});
+const dr=its.filter(i=>i.stage=='drop');if(dr.length)h+=`</div><div class="mut" style="margin-top:8px">빠진 것: ${dr.map(i=>esc(i.code+' '+i.title)).join(' · ')}</div>`;else h+='</div>';return h}
+async function send(st){const p=D.props.find(x=>x.target==CUR),its=(p.shorts||[]).concat(p.longs||[]).filter(i=>i.stage==st),picks={};its.forEach(i=>picks[i.code]=SEL[CUR+'|'+i.code]);
+const body={date:CUR,action:ACTS[st][0],picks,ts:new Date().toISOString()},txt=JSON.stringify(body),b=btoa(String.fromCharCode(...new TextEncoder().encode(txt)));
+const name=`cmd/${CUR}-${ACTS[st][0]}-${Date.now()}.json`;const r=await fetch(`https://api.github.com/repos/${D.inbox.repo}/contents/${name}`,{method:'PUT',headers:{Authorization:'Bearer '+D.inbox.token,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'dashboard '+body.action,content:b})});
+if(r.ok){SENT[CUR+'|'+st]=1;toast('보냈어! 1분 안에 시작해 ⏳')}else toast('전송 실패 '+r.status+' (DM으로 답장해 줘)');show(0)}
+function toast(t){const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
+function wire(){document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{CUR=b.dataset.d;show(0)});
+document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;if(v=='edit'){const m=prompt('어떻게 고칠까? (예: 「주」 말고 「산」으로)',(SEL[k]||[])[1]||'');if(m===null)return;SEL[k]=['edit',m]}else SEL[k]=SEL[k]&&SEL[k][0]==v?undefined:[v];if(!SEL[k])delete SEL[k];show(0)});
+document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{b.disabled=true;send(b.dataset.send)});
+document.querySelectorAll('img[data-pv]').forEach(el=>{const [k,i]=el.dataset.pv.split('|').length==3?[el.dataset.pv.split('|').slice(0,2).join('|'),el.dataset.pv.split('|')[2]]:[];const [dt,code]=k.split('|');const p=D.props.find(x=>x.target==dt),it=(p.shorts||[]).concat(p.longs||[]).find(x=>x.code==code);img(el,it.previews[+i]);el.onclick=()=>{const o=document.createElement('div');o.id='big';o.innerHTML=`<img src="${el.src}">`;o.onclick=()=>o.remove();document.body.appendChild(o)}})}
+let T;function show(i){document.getElementById('tab').innerHTML=T[i]();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i));if(i===0)wire()}
+function render(d){D=d;const r=d.report,L=r.llm||{};const tabs=['진행 보드','소재 후보','성과','경쟁','레슨런'];const wt=(d.props||[]).reduce((a,p)=>a+waitN(p),0);
+const gap=(r.sched||[]).filter(s=>s.shorts<6).length;
+document.getElementById('app').innerHTML=`<h1>60대부터 두뇌퀴즈 · PM 대시보드</h1><div class="mut">보고 ${esc(r.ts).slice(0,16).replace('T',' ')} · 대시보드 갱신 ${esc(d.built).slice(0,16).replace('T',' ')}</div>
+<div class="grid"><div class="kpi"><span class="mut">컨펌 대기</span><b class="${wt?'bad':'ok'}">${wt}개</b></div><div class="kpi"><span class="mut">예약 빈 날 (3일 중)</span><b class="${gap?'bad':'ok'}">${gap}일</b></div>
+<div class="kpi"><span class="mut">구독자</span><b>${K(r.subs)}</b></div><div class="kpi"><span class="mut">어제 최고</span><b>${K((r.y_list[0]||{}).views)}</b></div></div>
 <div class="tabs">${tabs.map((t,i)=>`<button data-t="${i}" class="${i?'':'on'}">${t}</button>`).join('')}</div><div id="tab"></div>`;
-document.getElementById('app').innerHTML=h;
-const T=[()=>`<div class="card"><h2>특이사항</h2>${(r.alerts.length?r.alerts:['없음']).map(a=>`<div class="al">${esc(a)}</div>`).join('')}${(L.our_read||[]).map(a=>`<div class="al mut">↳ ${esc(a)}</div>`).join('')}</div>
-<div class="card"><h2>예약 현황 (장부)</h2><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th></tr>${r.sched.map(s=>`<tr><td>${s.date}</td><td class="${s.shorts<6?'bad':'ok'}">${s.shorts}/6</td><td>${s.long}/1</td></tr>`).join('')}</table></div>
-<div class="card"><h2>수익화</h2><pre>${esc(['YPP: '+((r.mon||{}).ypp||'-')+' (확인 '+((r.mon||{}).checked||'-')+')',...((r.mon||{}).lines||[])].join('\n'))}</pre></div>
-<div class="card"><h2>구독자 추이</h2>${spark(d.subs)}</div>`,
-()=>`<div class="card"><h2>어제 올린 영상</h2><table><tr><th>제목</th><th>포맷</th><th>조회</th><th>경과</th></tr>${r.y_list.map(v=>`<tr><td>${yt(v.id,v.title)}</td><td><span class="tag">${esc(v.fmt)}</span></td><td class="n">${K(v.views)}</td><td class="n">${Math.round(v.age_h)}h</td></tr>`).join('')}</table></div>
+T=[board,
+()=>`<div class="card"><h2>소재 후보 (날짜별 전체)</h2><table><tr><th>날짜</th><th>코드</th><th>포맷</th><th>문제</th><th>단계</th><th>근거</th></tr>${(d.props||[]).slice().reverse().flatMap(p=>(p.shorts||[]).concat(p.longs||[]).map(s=>`<tr><td class="mut">${p.target.slice(5)}</td><td><b>${esc(s.code)}</b><br><span class="tag">${esc(s.type||'')}</span></td><td>${esc(s.fmt||'롱폼')}</td><td>${esc(s.title)}${s.concept?`<br><span class="mut">${esc(s.concept)}</span>`:''}</td><td><span class="tag">${s.stage=='drop'?'빠짐':esc((STG[s.stage]||[])[2]||s.stage)}</span></td><td class="mut">${esc(s.why)}</td></tr>`)).join('')}</table></div>
+<div class="card"><h2>컨펌 기록</h2><table>${d.decisions.slice(-20).reverse().map(x=>`<tr><td class="mut">${esc(x.ts).slice(5,16).replace('T',' ')}</td><td>${esc(x.stage)}</td><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td class="mut">${esc(x.src||'')}</td></tr>`).join('')||'<tr><td class="mut">아직 없음</td></tr>'}</table></div>`,
+()=>`<div class="card"><h2>특이사항</h2>${(r.alerts.length?r.alerts:['없음']).map(a=>`<div class="al">${esc(a)}</div>`).join('')}${(L.our_read||[]).map(a=>`<div class="al mut">↳ ${esc(a)}</div>`).join('')}</div>
+<div class="card"><h2>예약 현황</h2><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th></tr>${r.sched.map(s=>`<tr><td>${s.date}</td><td class="${s.shorts<6?'bad':'ok'}">${s.shorts}/6</td><td>${s.long}/1</td></tr>`).join('')}</table></div>
+<div class="card"><h2>어제 올린 영상</h2><table><tr><th>제목</th><th>포맷</th><th>조회</th><th>경과</th></tr>${r.y_list.map(v=>`<tr><td>${yt(v.id,v.title)}</td><td><span class="tag">${esc(v.fmt)}</span></td><td class="n">${K(v.views)}</td><td class="n">${Math.round(v.age_h)}h</td></tr>`).join('')}</table></div>
 <div class="card"><h2>포맷 점수표 (최근 14일 쇼츠)</h2><table><tr><th>포맷</th><th>편수</th><th>중간값</th><th></th><th>최고</th></tr>${r.scorecard.map(s=>`<tr><td>${esc(s.fmt)}</td><td class="n">${s.n}</td><td class="n">${K(s.median)}</td><td style="width:30%"><div class="bar" style="width:${Math.min(100,s.median/(r.scorecard[0].median||1)*100)}%"></div></td><td class="mut">${esc(s.best)} ${K(s.best_views)}</td></tr>`).join('')}</table></div>
+<div class="card"><h2>수익 창출 승인 확인</h2><pre>${esc(['신청 상태: '+((r.mon||{}).ypp||'-')+' (확인 '+((r.mon||{}).checked||'-')+')',...((r.mon||{}).lines||[])].join('\n'))}</pre></div>
+<div class="card"><h2>구독자 추이</h2>${spark(d.subs)}</div>
 <div class="card"><h2>최근 영상 전체</h2><table><tr><th>제목</th><th>포맷</th><th>조회</th><th>24h</th><th>경과</th></tr>${d.videos.map(v=>`<tr><td>${yt(v.id,v.title)}</td><td><span class="tag">${esc(v.fmt)}</span></td><td class="n">${K(v.views)}</td><td class="n">${K(v.v24)}</td><td class="n">${v.age_h>48?Math.round(v.age_h/24)+'일':Math.round(v.age_h)+'h'}</td></tr>`).join('')}</table></div>`,
 ()=>`<div class="card"><h2>터진 이유 → 우리 적용</h2>${(L.why||[]).map(w=>`<div class="al"><b>${esc(w.title)}</b> <span class="mut">${K(w.views)}</span><br>이유: ${esc(w.reason)}<br>적용: ${esc(w.apply)}</div>`).join('')||'<span class="mut">없음</span>'}</div>
 <div class="card"><h2>경쟁 채널 평소 대비 터진 영상 (10일 이내, 3배↑)</h2><table><tr><th>채널</th><th>제목</th><th>조회</th><th>배수</th></tr>${r.outliers.map(o=>`<tr><td>${esc(o.ch)}</td><td>${yt(o.id,o.title)}</td><td class="n">${K(o.views)}</td><td class="n">${o.x}배</td></tr>`).join('')}</table></div>
 <div class="card"><h2>이번 주 검색 상위 (남의 채널)</h2><table><tr><th>검색어</th><th>제목</th><th>채널</th><th>조회</th></tr>${r.trend.map(o=>`<tr><td class="mut">${esc(o.q)}</td><td>${yt(o.id,o.title)}</td><td>${esc(o.ch)}</td><td class="n">${K(o.views)}</td></tr>`).join('')}</table></div>`,
-()=>`<div class="card"><h2>소재 후보 → ${esc(r.target)} <span class="tag">${esc((d.proposal||{}).status||'')}</span></h2><table><tr><th>코드</th><th>포맷</th><th>문제</th><th>정답</th><th>근거</th></tr>${(L.shorts||[]).map(s=>`<tr><td><b>${s.code}</b><br><span class="tag">${esc(s.type)}</span></td><td>${esc(s.fmt)}</td><td>${esc(s.title)}</td><td>${esc(s.answer)}</td><td class="mut">${esc(s.why)}</td></tr>`).join('')}${(L.longs||[]).map(s=>`<tr><td><b>${s.code}</b></td><td>롱폼</td><td>${esc(s.title)}<br><span class="mut">${esc(s.concept)}</span></td><td></td><td class="mut">${esc(s.why)}</td></tr>`).join('')}</table><p class="mut">컨펌은 두뇌퀴즈 PD DM에 답장 (예: S1 S2 S3 S5 S6 S8 / L1)</p></div>
-<div class="card"><h2>컨펌 기록</h2><table>${d.decisions.slice(-15).reverse().map(x=>`<tr><td class="mut">${esc(x.ts).slice(5,16).replace('T',' ')}</td><td>${esc(x.stage)}</td><td>${esc(x.date)}</td><td>${esc(x.user)}</td></tr>`).join('')||'<tr><td class="mut">아직 없음</td></tr>'}</table></div>`,
-()=>`<div class="card"><h2>레슨런 (확정 규칙)</h2><pre>${esc(d.lessons)}</pre></div><div class="card"><h2>규칙 후보 (승인 대기)</h2>${d.cands.map(c=>`<div class="al">${esc(c.rule)} <span class="mut">← ${esc(c.user)}</span></div>`).join('')||'<span class="mut">없음</span>'}</div><div class="card"><h2>사고 기록</h2>${d.incidents.map(c=>`<div class="al bad">${esc(c.ts).slice(0,10)} ${esc(c.what)}</div>`).join('')||'<span class="mut">없음</span>'}</div>`];
-const show=i=>{document.getElementById('tab').innerHTML=T[i]();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i))};
+()=>`<div class="card"><h2>레슨런 (확정 규칙)</h2><pre>${esc(d.lessons)}</pre></div><div class="card"><h2>규칙 후보 (승인 대기, 일요일 보고 때 R번호로)</h2>${d.cands.map(c=>`<div class="al">${esc(c.rule||c.user)} <span class="mut">← ${esc(c.from||c.user)}</span></div>`).join('')||'<span class="mut">없음</span>'}</div><div class="card"><h2>사고 기록</h2>${d.incidents.map(c=>`<div class="al bad">${esc(c.ts).slice(0,10)} ${esc(c.what)}</div>`).join('')||'<span class="mut">없음</span>'}</div>`];
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(+b.dataset.t));show(0)}
 function spark(s){if(!s||s.length<2)return '<span class="mut">데이터 쌓는 중 (하루 4번 수집)</span>';const v=s.map(x=>x.subs),mn=Math.min(...v),mx=Math.max(...v),W=600,H=80;
 const p=v.map((y,i)=>`${i/(v.length-1)*W},${H-(mx==mn?H/2:(y-mn)/(mx-mn)*H)}`).join(' ');return `<svg viewBox="0 0 ${W} ${H+4}" style="width:100%;height:90px"><polyline fill="none" stroke="#ffd86b" stroke-width="2" points="${p}"/></svg><div class="mut">${K(mn)} → ${K(mx)} (${esc(s[0].ts).slice(5,10)} ~ ${esc(s[s.length-1].ts).slice(5,10)})</div>`}
