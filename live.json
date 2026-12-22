@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-22 09:20",
+ "updated_at": "2026-12-22 09:30",
  "source": "Threads API (ttangi-agent, 10분마다)",
  "accounts": {
   "hommie_jini": {
@@ -114,19 +114,6 @@
      "quotes": 0,
      "shares": 0,
      "v24": 0
-    },
-    {
-     "shortcode": "Dg8vh2mEhQn",
-     "url": "https://www.threads.com/@myhome_mytaste/post/Dg8vh2mEhQn",
-     "at": "2026-12-15 09:29",
-     "text": "이거 알려준 스치니 어딨어?\n요거트 수플레에 밀가루 말고 이거 넣으라고 해서\n하나 사서 구웠는데 하나도 안 ",
-     "views": 8,
-     "likes": 0,
-     "replies": 5,
-     "reposts": 0,
-     "quotes": 0,
-     "shares": 0,
-     "v24": 8
     }
    ]
   }
