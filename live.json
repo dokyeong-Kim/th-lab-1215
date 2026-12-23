@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-23 12:30",
+ "updated_at": "2026-12-23 12:40",
  "source": "Threads API (ttangi-agent, 10분마다)",
  "accounts": {
   "hommie_jini": {
@@ -36,19 +36,6 @@
      "quotes": 0,
      "shares": 0,
      "v24": 83
-    },
-    {
-     "shortcode": "Dg_pHO_jNbT",
-     "url": "https://www.threads.com/@myhome_mytaste/post/Dg_pHO_jNbT",
-     "at": "2026-12-16 12:30",
-     "text": "동생네 와이파이 비밀번호가 78569981이래\n나: 그 긴 걸 어떻게 외워?\n동생: 언니 구구단 할 줄 알지",
-     "views": 6,
-     "likes": 0,
-     "replies": 0,
-     "reposts": 0,
-     "quotes": 0,
-     "shares": 0,
-     "v24": 5
     }
    ]
   }
