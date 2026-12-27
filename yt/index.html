@@ -128,7 +128,7 @@ function board(){const P=D.props||[];if(!P.length)return '<div class="card mut">
 if(!CUR){const w=P.find(p=>waitN(p));CUR=(w||P[P.length-1]).target}
 const p=P.find(x=>x.target==CUR)||P[P.length-1],its=(p.shorts||[]).concat(p.longs||[]),sc=(D.report.sched||[]).find(x=>x.date==p.target);
 let h=KPIH+bufStrip()+overview()+`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.target}" class="${x.target==CUR?'on':''}">${x.target.slice(5)} ${waitN(x)?'👀'+waitN(x):''}</button>`).join('')}</div>
-<div class="mut" style="margin-top:8px">${p.target} · ${its.some(i=>STG[i.stage]&&STG[i.stage][1]!='d')?`상태: ${esc(p.status||'')} · 버튼 누르면 1분 안에 우땅이가 시작해`:'끝난 날짜 (진행 중인 것 없음)'}${sc?` · 예약 쇼츠 ${sc.shorts}/6 · 롱폼 ${sc.long}/1`:''}</div><div class="board">`;
+<div class="mut" style="margin-top:8px">${p.target} · ${its.some(i=>STG[i.stage]&&STG[i.stage][1]!='d')?`상태: ${esc(p.status||'')} · 버튼 누르면 1분 안에 우땅이가 시작해`:'끝난 날짜 (진행 중인 것 없음)'}${sc?` · 예약 쇼츠 ${sc.shorts}/5 · 롱폼 ${sc.long}${MWF(sc.date)?"/1":""}`:''}</div><div class="board">`;
 h+=`<div class="step">${COLS.map((c,ci)=>{const n=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci).length;return `<span class="${n?'has':''}">${c} ${n}</span>`}).join('<span style="border:0;padding:4px 0">→</span>')}</div>`;
 COLS.forEach((c,ci)=>{const L=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci);if(!L.length)return;h+=`<div class="col"><h3>${c} <span class="mut">${L.length}개</span></h3><div class="cards">${L.map(i=>card(i,p.target)).join('')}</div>`;
 Object.keys(ACTS).filter(st=>STG[st][0]==ci).forEach(st=>{const W=its.filter(i=>i.stage==st&&SENT[p.target+'|'+i.code]!==st);if(!W.length)return;const ch=W.filter(i=>SEL[p.target+'|'+i.code]);
