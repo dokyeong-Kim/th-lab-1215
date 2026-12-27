@@ -26,6 +26,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar{height:8px;background:var(--blue);border-radius:4px}
 pre{white-space:pre-wrap;font-size:14px;line-height:1.65;font-family:inherit;color:var(--t2);margin:0}
 .ok{color:var(--grn)}.bad{color:var(--red)}
+.buf.warn{box-shadow:inset 0 0 0 2px var(--red)}.step span.no{background:var(--redL);color:var(--red)}.step span.yes{background:var(--grnL);color:var(--grn)}
 #lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}#lock[hidden]{display:none}
 .lk{background:#fff;border-radius:28px;padding:32px 28px;width:100%;max-width:380px;text-align:center}.lk h1{font-size:22px;font-weight:700;margin-bottom:6px}
 #lock input{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:0;background:var(--g50);color:var(--t1);font-size:16px}input:focus{outline:2px solid var(--blue)}
@@ -72,6 +73,15 @@ const fut=i=>{if(!i.time)return false;let t=Date.parse(`${td.slice(0,4)}-${i.tim
 (d.props||[]).forEach(p=>(p.shorts||[]).concat(p.longs||[]).forEach(i=>{if(i.stage=='scheduled'&&i.publish_at&&Date.parse(i.publish_at)<=now){i.stage0='scheduled';i.stage='live';i.auto='예약 시각 지남 (유튜브 수집 전)'}
 else if(PASTL[i.stage]&&p.target<td&&!fut(i)){i.stage0=i.stage;i.stage='past'}}))}
 function allIt(){return (D.props||[]).flatMap(p=>(p.shorts||[]).concat(p.longs||[]).map(i=>Object.assign({date:p.target},i)))}
+function dayCnt(){const ids={},c={},put=(d,k,id)=>{if(!d)return;if(id){if(ids[id])return;ids[id]=1}(c[d]=c[d]||{s:0,l:0})[k=='long'?'l':'s']++};
+(D.ledger||[]).forEach(x=>put(x.date,x.kind,x.id));allIt().forEach(i=>{if(i.publish_at&&(i.stage=='scheduled'||i.stage=='live'))put(i.publish_at.slice(0,10),i.code[0]=='L'?'long':'short',i.video_id)});
+(D.pubs||[]).forEach(v=>put((v.at||'').slice(0,10),v.kind,v.id));return c}
+const MWF=dt=>[1,3,5].includes(new Date(dt+'T00:00:00Z').getUTCDay());
+function bufStrip(){const c=dayCnt(),t0=Date.parse(D.today+'T00:00:00Z'),ds=[1,2].map(n=>new Date(t0+n*864e5).toISOString().slice(0,10));
+const R=ds.map((dt,i)=>{const x=c[dt]||{s:0,l:0},nl=MWF(dt),full=x.s>=5&&(!nl||x.l>=1);return {dt,i,x,nl,full}}),ok=R.every(r=>r.full),P=(D.props||[]);
+const cand=R.filter(r=>!r.full).map(r=>{const p=P.find(q=>q.target==r.dt);return r.dt.slice(5)+(p?` 후보 ${(p.shorts||[]).length+(p.longs||[]).length}개 있음`:' 후보 아직 없음')}).join(' · ');
+return `<div class="card buf ${ok?'':'warn'}"><h2>선예약 2일 <span class="mut" style="font-weight:500;font-size:13px">내일·모레가 꽉 차 있어야 해 (하루 쇼츠 5 · 월수금 롱폼 1)</span></h2><div class="step">${R.map(r=>`<span class="${r.full?'yes':'no'}">${r.i?'모레':'내일'} ${r.dt.slice(5)}(${WD[new Date(r.dt+'T00:00:00Z').getUTCDay()]}) · 쇼츠 ${r.x.s}/5${r.nl?` · 롱폼 ${r.x.l}/1`:''}</span>`).join('')}</div>
+<div class="${ok?'mut':'note'}">${ok?'내일·모레 분량이 다 예약돼 있어.':(R[0].full?'모레 분량이 비어 있어. ':'내일 분량이 비어 있어. ')+'아래 날짜 칩에서 후보를 골라 주면 우땅이가 만들어서 예약할게. ('+cand+')'}</div></div>`}
 function overview(){const A=allIt(),W=A.filter(i=>STG[i.stage]&&STG[i.stage][1]=='w'),M=A.filter(i=>STG[i.stage]&&STG[i.stage][1]=='m').length,S=A.filter(i=>i.stage=='scheduled'),L=A.filter(i=>i.stage=='live').length,P=A.filter(i=>i.stage=='past').length;
 const nx=S.map(i=>i.publish_at||'').sort()[0]||'';
 const todo=W.length?`도땅이 차례: 컨펌 ${W.length}개 (${[...new Set(W.map(i=>i.date.slice(5)))].join(', ')})`:M?`우땅이 차례: 만드는 중 ${M}개`:S.length?`다음 공개 ${esc(nx.slice(5,16).replace('T',' '))}`:'예약된 영상이 0개야. 우땅이가 소재를 가져올 차례';
@@ -82,11 +92,12 @@ return `<details class="past"><summary>💤 지나감 ${ps.length}개 (날짜가
 function schedTab(){const td=D.today,rows={},add=(at,o)=>{const k=kd(Date.parse(at)),dt=k.slice(0,10);(rows[dt]=rows[dt]||[]).push(Object.assign({hm:k.slice(11,16)},o))};
 const seen={};(D.pubs||[]).forEach(v=>{seen[v.id]=1;add(v.at,{id:v.id,title:v.title,kind:v.kind,st:'공개',views:v.views})});
 allIt().forEach(i=>{if(!i.publish_at||seen[i.video_id])return;if(i.stage=='scheduled')add(i.publish_at,{id:i.video_id,title:i.title,kind:i.code[0]=='L'?'long':'short',st:'예약'});else if(i.stage=='live')add(i.publish_at,{id:i.video_id,title:i.title,kind:i.code[0]=='L'?'long':'short',st:'공개(수집 전)'})});
+const inP={};allIt().forEach(i=>{if(i.video_id)inP[i.video_id]=1});(D.ledger||[]).forEach(x=>{if(!x.id||seen[x.id]||inP[x.id])return;add(x.date+'T'+(x.time||'09:00')+':00+09:00',{id:x.id,title:x.title||'',kind:x.kind,st:'예약'})});
 const t0=Date.parse(td+'T00:00:00+09:00'),last=Object.keys(rows).sort().pop()||td,days=[];for(let t=t0+3*864e5;t>=t0-7*864e5;t-=864e5)days.push(kd(t).slice(0,10));if(last>days[0])days.unshift(last);
 const tr=days.map(dt=>{const L=(rows[dt]||[]).sort((a,b)=>a.hm<b.hm?-1:1),s=L.filter(x=>x.kind!='long').length,l=L.filter(x=>x.kind=='long').length,f=dt>=td,wd=WD[new Date(dt+'T00:00:00Z').getUTCDay()];
-return `<tr class="${dt==td?'tdy':''}"><td style="white-space:nowrap"><b>${dt.slice(5)}</b> (${wd})${dt==td?' <span class="st w">오늘</span>':''}</td><td class="n ${f&&s<6?'bad':''}">${s}${f?'/6':''}</td><td class="n ${f&&l<1?'bad':''}">${l}${f?'/1':''}</td>
+return `<tr class="${dt==td?'tdy':''}"><td style="white-space:nowrap"><b>${dt.slice(5)}</b> (${wd})${dt==td?' <span class="st w">오늘</span>':''}</td><td class="n ${f&&s<5?'bad':''}">${s}${f?'/5':''}</td><td class="n ${f&&MWF(dt)&&l<1?'bad':''}">${l}${f&&MWF(dt)?'/1':''}</td>
 <td>${L.map(x=>`<div><span class="mut">${x.hm}</span> <span class="tag">${x.kind=='long'?'롱폼':'쇼츠'}</span> ${x.id?yt(x.id,x.title):esc(x.title)} <span class="st ${x.st=='예약'?'m':'d'}">${x.st}</span>${x.views!=null?` <span class="mut">${K(+x.views)}회</span>`:''}</div>`).join('')||(f?'<span class="bad">비어 있음</span>':'<span class="mut">올린 영상 없음</span>')}</td></tr>`}).join('');
-return `<div class="card"><h2>일정 (앞으로 3일 · 지난 7일)</h2><div class="mut" style="margin-bottom:8px">공개된 영상은 유튜브에서 수집한 값(${esc((D.pubs_ts||'').slice(5,16).replace('T',' '))} 기준)이고, 예약은 우땅이 장부 기준이야. 목표는 하루 쇼츠 6 · 롱폼 1.</div><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th><th>영상</th></tr>${tr}</table></div>`}
+return `<div class="card"><h2>일정 (앞으로 3일 · 지난 7일)</h2><div class="mut" style="margin-bottom:8px">공개된 영상은 유튜브에서 수집한 값(${esc((D.pubs_ts||'').slice(5,16).replace('T',' '))} 기준)이고, 예약은 우땅이 장부 기준이야. 목표는 하루 쇼츠 5 · 롱폼은 월·수·금 1.</div><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th><th>영상</th></tr>${tr}</table></div>`}
 const FST={cand:['w','후보'],go:['m','하자'],hold:['','보류'],pass:['','패스']};let FSENT={};
 function framesTab(){const F=D.frames||[];if(!F.length)return '<div class="card mut">아직 찾아온 틀이 없어</div>';
 const one=f=>{const st=FSENT[f.id]||f.status||'cand',s=FST[st]||FST.cand;return `<div class="col fr ${st=='pass'?'dim':st=='go'?'pick':''}"><h3>${esc(f.name)} <span class="st ${s[0]}">${s[1]}</span> <span class="mut">${esc(f.by||'')} · ${esc((f.added||'').slice(5))}</span></h3>
@@ -116,7 +127,7 @@ ${w?`<div class="btns"><button data-k="${esa(key)}" data-v="ok" class="${sel&&se
 function board(){const P=D.props||[];if(!P.length)return '<div class="card mut">아직 진행 중인 날짜가 없어</div>';
 if(!CUR){const w=P.find(p=>waitN(p));CUR=(w||P[P.length-1]).target}
 const p=P.find(x=>x.target==CUR)||P[P.length-1],its=(p.shorts||[]).concat(p.longs||[]),sc=(D.report.sched||[]).find(x=>x.date==p.target);
-let h=KPIH+overview()+`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.target}" class="${x.target==CUR?'on':''}">${x.target.slice(5)} ${waitN(x)?'👀'+waitN(x):''}</button>`).join('')}</div>
+let h=KPIH+bufStrip()+overview()+`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.target}" class="${x.target==CUR?'on':''}">${x.target.slice(5)} ${waitN(x)?'👀'+waitN(x):''}</button>`).join('')}</div>
 <div class="mut" style="margin-top:8px">${p.target} · ${its.some(i=>STG[i.stage]&&STG[i.stage][1]!='d')?`상태: ${esc(p.status||'')} · 버튼 누르면 1분 안에 우땅이가 시작해`:'끝난 날짜 (진행 중인 것 없음)'}${sc?` · 예약 쇼츠 ${sc.shorts}/6 · 롱폼 ${sc.long}/1`:''}</div><div class="board">`;
 h+=`<div class="step">${COLS.map((c,ci)=>{const n=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci).length;return `<span class="${n?'has':''}">${c} ${n}</span>`}).join('<span style="border:0;padding:4px 0">→</span>')}</div>`;
 COLS.forEach((c,ci)=>{const L=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci);if(!L.length)return;h+=`<div class="col"><h3>${c} <span class="mut">${L.length}개</span></h3><div class="cards">${L.map(i=>card(i,p.target)).join('')}</div>`;
@@ -135,7 +146,7 @@ document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{b.disabled=tr
 document.querySelectorAll('img[data-pv]').forEach(el=>{const [k,i]=el.dataset.pv.split('|').length==3?[el.dataset.pv.split('|').slice(0,2).join('|'),el.dataset.pv.split('|')[2]]:[];const [dt,code]=k.split('|');const p=D.props.find(x=>x.target==dt),it=(p.shorts||[]).concat(p.longs||[]).find(x=>x.code==code);img(el,it.previews[+i]);el.onclick=()=>{const o=document.createElement('div');o.id='big';o.innerHTML=`<img src="${el.src}">`;o.onclick=()=>o.remove();document.body.appendChild(o)}})}
 let T;function show(i){document.getElementById('tab').innerHTML=T[i]();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i));if(i===0)wire();if(i===2)wireF()}
 function render(d){derive(d);D=d;const r=d.report,L=r.llm||{};const tabs=['진행 보드','일정','틀 찾기','소재 후보','성과','경쟁','레슨런','토큰·비용'];const wt=(d.props||[]).reduce((a,p)=>a+waitN(p),0);
-const gap=(r.sched||[]).filter(s=>s.shorts<6).length;
+const gap=(r.sched||[]).filter(s=>s.shorts<5||(MWF(s.date)&&s.long<1)).length;
 const fc=(d.frames||[]).filter(f=>(f.status||'cand')=='cand').length;
 KPIH=`<div class="grid"><div class="kpi"><span class="mut">컨펌 대기</span><b class="${wt?'bad':'ok'}">${wt}개</b></div><div class="kpi"><span class="mut">예약 빈 날 (3일 중)</span><b class="${gap?'bad':'ok'}">${gap}일</b></div>
 <div class="kpi"><span class="mut">구독자</span><b>${K(r.subs)}</b></div><div class="kpi"><span class="mut">어제 최고</span><b>${K((r.y_list[0]||{}).views)}</b></div></div>`;
@@ -147,7 +158,7 @@ T=[board,schedTab,framesTab,
 ()=>`<div class="card"><h2>소재 후보 (날짜별 전체)</h2><table><tr><th>날짜</th><th>코드</th><th>포맷</th><th>문제</th><th>단계</th><th>근거</th></tr>${(d.props||[]).slice().reverse().flatMap(p=>(p.shorts||[]).concat(p.longs||[]).map(s=>`<tr><td class="mut">${p.target.slice(5)}</td><td><b>${esc(s.code)}</b><br><span class="tag">${esc(s.type||'')}</span></td><td>${esc(s.fmt||'롱폼')}</td><td>${esc(s.title)}${s.concept?`<br><span class="mut">${esc(s.concept)}</span>`:''}</td><td><span class="tag">${s.stage=='drop'?'빠짐':s.stage=='past'?'지나감':esc((STG[s.stage]||[])[2]||s.stage)}</span></td><td class="mut">${esc(s.why)}</td></tr>`)).join('')}</table></div>
 <div class="card"><h2>컨펌 기록</h2><table>${d.decisions.slice(-20).reverse().map(x=>`<tr><td class="mut">${esc(x.ts).slice(5,16).replace('T',' ')}</td><td>${esc(x.stage)}</td><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td class="mut">${esc(x.src||'')}</td></tr>`).join('')||'<tr><td class="mut">아직 없음</td></tr>'}</table></div>`,
 ()=>`<div class="card"><h2>특이사항</h2>${(r.alerts.length?r.alerts:['없음']).map(a=>`<div class="al">${esc(a)}</div>`).join('')}${(L.our_read||[]).map(a=>`<div class="al mut">↳ ${esc(a)}</div>`).join('')}</div>
-<div class="card"><h2>예약 현황</h2><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th></tr>${r.sched.map(s=>`<tr><td>${s.date}</td><td class="${s.shorts<6?'bad':'ok'}">${s.shorts}/6</td><td>${s.long}/1</td></tr>`).join('')}</table></div>
+<div class="card"><h2>예약 현황</h2><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th></tr>${r.sched.map(s=>`<tr><td>${s.date}</td><td class="${s.shorts<5?'bad':'ok'}">${s.shorts}/5</td><td class="${MWF(s.date)&&s.long<1?'bad':''}">${s.long}${MWF(s.date)?'/1':''}</td></tr>`).join('')}</table></div>
 <div class="card"><h2>어제 올린 영상</h2><table><tr><th>제목</th><th>포맷</th><th>조회</th><th>경과</th></tr>${r.y_list.map(v=>`<tr><td>${yt(v.id,v.title)}</td><td><span class="tag">${esc(v.fmt)}</span></td><td class="n">${K(v.views)}</td><td class="n">${Math.round(v.age_h)}h</td></tr>`).join('')}</table></div>
 <div class="card"><h2>포맷 점수표 (최근 14일 쇼츠)</h2><table><tr><th>포맷</th><th>편수</th><th>중간값</th><th></th><th>최고</th></tr>${r.scorecard.map(s=>`<tr><td>${esc(s.fmt)}</td><td class="n">${s.n}</td><td class="n">${K(s.median)}</td><td style="width:30%"><div class="bar" style="width:${Math.min(100,s.median/(r.scorecard[0].median||1)*100)}%"></div></td><td class="mut">${esc(s.best)} ${K(s.best_views)}</td></tr>`).join('')}</table></div>
 <div class="card"><h2>수익 창출 승인 확인</h2><pre>${esc(['신청 상태: '+((r.mon||{}).ypp||'-')+' (확인 '+((r.mon||{}).checked||'-')+')',...((r.mon||{}).lines||[])].join('\n'))}</pre></div>
