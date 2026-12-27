@@ -1,35 +1,59 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>두뇌퀴즈 PM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
-:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--tx:#e8eaf0;--mut:#9aa3b2;--y:#ffd86b;--p:#ff6fb5;--g:#5fd38d;--r:#ff6b6b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:18px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px;color:var(--y)}
-.mut{color:var(--mut);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
-.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.kpi b{display:block;font-size:24px}
-.card{margin:12px 0}table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{color:var(--mut);font-weight:600;white-space:nowrap}td.n{text-align:right;white-space:nowrap}a{color:#8ab4ff;text-decoration:none}.tag{display:inline-block;padding:1px 7px;border-radius:6px;background:#2a2f3a;font-size:12px;color:var(--mut)}
-.al{padding:6px 0;border-bottom:1px dashed var(--line)}.bar{height:8px;background:var(--p);border-radius:4px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
-.tabs button.on{background:var(--y);color:#222;border-color:var(--y)}#lock{max-width:360px;margin:20vh auto;text-align:center}
-#lock input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
-pre{white-space:pre-wrap;font-size:13px;line-height:1.6;font-family:inherit;color:var(--tx);margin:0}.ok{color:var(--g)}.bad{color:var(--r)}
-.board{margin-top:10px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.step{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.step span{background:#13161c;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px}.step span.has{border-color:var(--y);color:var(--y)}
-.col{background:#13161c;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.col h3{margin:0 0 8px;font-size:14px;color:var(--y)}
-.it{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;font-size:13.5px}.it.sel-ok{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
-.it.sel-edit{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}.it.sel-drop{opacity:.45}.it .t{font-weight:600;margin:2px 0}
-.st{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;margin-left:4px}.st.w{background:#4a3b12;color:var(--y)}.st.m{background:#1f2f45;color:#8ab4ff}.st.d{background:#173a27;color:var(--g)}
-.btns{display:flex;gap:6px;margin-top:8px}.btns button{flex:1;white-space:nowrap}.btns button,.bar2 button,.chips button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#222733;color:var(--tx);padding:5px 9px;font-size:13px}
-.btns button.on{background:var(--y);color:#222}.bar2{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}.bar2 button{width:100%;padding:9px;font-weight:700;background:var(--p);border:0;color:#fff}
-.bar2 button:disabled{background:#3a3f4a;color:var(--mut)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.chips button.on{background:var(--y);color:#222;border-color:var(--y)}
-.pv{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.pv img{width:72px;border-radius:6px;cursor:zoom-in;border:1px solid var(--line)}.why{color:var(--mut);font-size:12.5px;margin-top:4px}
-.note{color:var(--y);font-size:12.5px;margin-top:4px}#big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9}#big img{max-height:92vh;max-width:92vw}
-.past{margin-top:10px;background:#13161c;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}.past summary{cursor:pointer;color:var(--mut)}tr.tdy td{background:#1d2130}
-.fr .kick{color:var(--y);font-weight:700;margin:2px 0 8px;font-size:15px}.fr .fl{font-size:13.5px;margin:3px 0}.fr .fl b{color:var(--mut);font-weight:600;margin-right:6px}.fr.dim{opacity:.45}.fr h3{font-size:15.5px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g);color:#111;padding:10px 16px;border-radius:10px;font-weight:700;z-index:10}
-
+:root{--bg:#f2f4f6;--t1:#191f28;--t2:#4e5968;--t3:#8b95a1;--t4:#b0b8c1;--line:#e5e8eb;--g50:#f9fafb;--g100:#f2f4f6;--blue:#3182f6;--blueL:#e8f3ff;--red:#f04452;--redL:#ffeeee;--org:#fe9800;--orgL:#fff3e0;--grn:#03b26c;--grnL:#e5f8ef;--card:#fff;--tx:var(--t1);--mut:var(--t3);--y:var(--org);--p:var(--blue);--g:var(--grn);--r:var(--red)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.5 Pretendard,-apple-system,'Apple SD Gothic Neo',system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+a{color:var(--blue);text-decoration:none}button,input{font-family:inherit}
+.top{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.94);backdrop-filter:blur(12px)}
+.top .in{max-width:1080px;margin:0 auto;padding:0 20px}.wrap{max-width:1080px;margin:0 auto;padding:16px 20px 120px}
+.brand-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:16px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:700;color:var(--t1)}.brand small{font-size:13px;color:var(--t3);font-weight:500;margin-left:6px}
+.home{font-size:14px;font-weight:600;color:var(--t3);margin-right:12px}
+.pills{display:flex;gap:6px}.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--g100);font-size:13px;font-weight:600;color:var(--t2);border:0;cursor:pointer}
+.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--red);font-weight:700}.cnt.org{background:var(--org)}.cnt.gray{background:#fff;color:var(--t3)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{padding:9px 15px;border-radius:12px;font-size:15px;font-weight:600;color:var(--t3);white-space:nowrap;background:none;border:0;cursor:pointer}.tabs button.on{background:var(--t1);color:#fff}
+h1{font-size:21px;margin:0}h2{font-size:18px;font-weight:700;margin:0 0 10px;color:var(--t1)}
+.mut{color:var(--t3);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 12px}
+.kpi,.card{background:#fff;border-radius:24px;padding:22px}.kpi span.mut{font-size:14px;color:var(--t2);font-weight:500}.kpi b{display:block;font-size:28px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.card{margin:0 0 12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:13px;color:var(--t3);font-weight:600;text-align:left;padding:8px 10px;white-space:nowrap}td{padding:12px 10px;border-top:1px solid var(--line);vertical-align:top;line-height:1.45}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:600;background:var(--g100);color:var(--t2);white-space:nowrap}
+.al{padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.55}h2+.al{border-top:0;padding-top:2px}
+.bar{height:8px;background:var(--blue);border-radius:4px}
+pre{white-space:pre-wrap;font-size:14px;line-height:1.65;font-family:inherit;color:var(--t2);margin:0}
+.ok{color:var(--grn)}.bad{color:var(--red)}
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}#lock[hidden]{display:none}
+.lk{background:#fff;border-radius:28px;padding:32px 28px;width:100%;max-width:380px;text-align:center}.lk h1{font-size:22px;font-weight:700;margin-bottom:6px}
+#lock input{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:0;background:var(--g50);color:var(--t1);font-size:16px}input:focus{outline:2px solid var(--blue)}
+.board{margin-top:12px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.step{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}.step span{background:var(--g100);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--t3)}.step span.has{background:var(--blueL);color:var(--blue)}.step span[style]{background:none;color:var(--t4)}
+.board>.step span{background:#fff}.board>.step span.has{background:var(--blueL)}.board>.step span[style]{background:none}
+.col{background:#fff;border-radius:24px;padding:22px;margin-bottom:12px}.col h3{margin:0 0 12px;font-size:18px;font-weight:700;color:var(--t1);line-height:1.4}
+.it{background:var(--g50);border:2px solid transparent;border-radius:16px;padding:15px 16px;font-size:14px}.it.sel-ok{border-color:var(--grn);background:var(--grnL)}.it.sel-edit{border-color:var(--org);background:var(--orgL)}.it.sel-drop{opacity:.45}.it .t{font-weight:600;font-size:15px;line-height:1.4;margin:6px 0 4px}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;margin-left:4px;background:var(--g100);color:var(--t2);white-space:nowrap;vertical-align:middle}.st.w{background:var(--orgL);color:var(--org)}.st.m{background:var(--blueL);color:var(--blue)}.st.d{background:var(--grnL);color:var(--grn)}
+.btns{display:flex;gap:6px;margin-top:10px}.btns button{flex:1;white-space:nowrap}
+.btns button,.chips button{cursor:pointer;border:0;border-radius:11px;background:#fff;color:var(--t2);padding:9px 13px;font-size:13px;font-weight:600}
+.fr .btns button{background:var(--g100);padding:13px;font-size:15px;border-radius:14px}.fr .btns button[data-v=go]{background:var(--blue);color:#fff}
+.btns button.on{background:var(--blue);color:#fff}.btns button:disabled{opacity:.4}
+.bar2{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.bar2 button{width:100%;margin-top:8px;border:0;border-radius:14px;padding:14px 18px;font-size:15px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff}.bar2 button:disabled{opacity:.4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}.chips button{border-radius:999px;padding:10px 15px;font-size:14px}.chips button.on{background:var(--blue);color:#fff}
+.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pv img{width:72px;border-radius:10px;cursor:zoom-in;background:var(--g100)}
+.why{color:var(--t3);font-size:13px;margin-top:4px;line-height:1.5}.note{color:var(--org);font-size:13px;font-weight:600;margin-top:4px}
+details summary{cursor:pointer}
+#big{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:60}#big img{max-height:92vh;max-width:92vw;border-radius:18px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;padding:14px 22px;border-radius:999px;font-weight:600;font-size:15px;z-index:70;box-shadow:0 8px 30px rgba(0,27,55,.2);white-space:nowrap}
+.past{background:#fff;border-radius:24px;padding:18px 22px;margin-top:12px}.past summary{color:var(--t3);font-weight:600}
+tr.tdy td{background:var(--blueL)}
+.fr .kick{font-size:17px;font-weight:700;line-height:1.4;margin:0 0 10px}.fr .fl{font-size:14px;line-height:1.55;margin:4px 0;color:var(--t2)}.fr .fl b{display:inline-block;min-width:96px;color:var(--t3);font-weight:600}.fr.dim{opacity:.45}.fr.pick{box-shadow:inset 0 0 0 2px var(--blue)}
+input.memo{width:100%;margin-top:10px;border:0;background:#fff;border-radius:12px;padding:11px 12px;font-size:14px;color:var(--t1)}.fr input.memo{background:var(--g50)}
+@media(max-width:640px){.wrap{padding:12px 14px 100px}.top .in{padding:0 14px}.kpi,.card,.col{padding:18px;border-radius:20px}.fr .fl b{display:block}.brand{font-size:18px}}
 </style></head><body>
-<div id="lock"><h1>두뇌퀴즈 PM</h1><p class="mut">비밀번호</p><input id="pw" type="password" autocomplete="current-password" autofocus><p id="err" class="bad"></p></div>
-<div class="wrap" id="app" hidden></div>
+<div id="lock"><div class="lk"><h1>60대부터 두뇌퀴즈</h1><p class="mut">PM 대시보드 · 비밀번호를 넣어 줘</p><input id="pw" type="password" autocomplete="current-password" autofocus><p id="err" class="bad"></p></div></div>
+<div id="app" hidden></div>
 <script>
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function dec(pw){const e=await (await fetch('data.enc.json?'+Date.now())).json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
@@ -40,7 +64,7 @@ const yt=(id,t)=>`<a href="https://youtu.be/${id}" target="_blank">${esc(t)}</a>
 const STG={plan:[0,'w','컨펌 대기 👀'],img_make:[1,'m','이미지 만드는 중 ⏳'],img_wait:[1,'w','컨펌 대기 👀'],vid_make:[2,'m','영상 만드는 중 ⏳'],up_wait:[2,'w','컨펌 대기 👀'],up_make:[3,'m','예약 올리는 중 ⏳'],scheduled:[3,'d','예약됨'],live:[4,'d','공개']};
 const COLS=['① 소재 기획','② 이미지','③ 영상 · 업로드','④ 예약','⑤ 공개'];
 const ACTS={plan:['plan','컨펌 보내기 → 이미지 만들기',true],img_wait:['image','🎬 영상 생성',false],up_wait:['upload','📅 예약 올리기',false]};
-let D,SEL={},CUR=null,SENT={};
+let D,SEL={},CUR=null,SENT={},KPIH='';
 const PASTL={plan:'기획만 됨',img_make:'이미지 만들다 멈춤',img_wait:'이미지까지 만듦',vid_make:'영상 만들다 멈춤',up_wait:'영상까지 만듦',up_make:'올리다 멈춤'};
 const kd=t=>new Date(t+9*3600e3).toISOString();const WD='일월화수목금토';
 function derive(d){const now=Date.now(),td=kd(now).slice(0,10);d.today=td;
@@ -63,15 +87,15 @@ const tr=days.map(dt=>{const L=(rows[dt]||[]).sort((a,b)=>a.hm<b.hm?-1:1),s=L.fi
 return `<tr class="${dt==td?'tdy':''}"><td style="white-space:nowrap"><b>${dt.slice(5)}</b> (${wd})${dt==td?' <span class="st w">오늘</span>':''}</td><td class="n ${f&&s<6?'bad':''}">${s}${f?'/6':''}</td><td class="n ${f&&l<1?'bad':''}">${l}${f?'/1':''}</td>
 <td>${L.map(x=>`<div><span class="mut">${x.hm}</span> <span class="tag">${x.kind=='long'?'롱폼':'쇼츠'}</span> ${x.id?yt(x.id,x.title):esc(x.title)} <span class="st ${x.st=='예약'?'m':'d'}">${x.st}</span>${x.views!=null?` <span class="mut">${K(+x.views)}회</span>`:''}</div>`).join('')||(f?'<span class="bad">비어 있음</span>':'<span class="mut">올린 영상 없음</span>')}</td></tr>`}).join('');
 return `<div class="card"><h2>일정 (앞으로 3일 · 지난 7일)</h2><div class="mut" style="margin-bottom:8px">공개된 영상은 유튜브에서 수집한 값(${esc((D.pubs_ts||'').slice(5,16).replace('T',' '))} 기준)이고, 예약은 우땅이 장부 기준이야. 목표는 하루 쇼츠 6 · 롱폼 1.</div><table><tr><th>날짜</th><th>쇼츠</th><th>롱폼</th><th>영상</th></tr>${tr}</table></div>`}
-const FST={cand:['w','후보 👀'],go:['d','하자 ✅'],hold:['m','보류'],pass:['','패스']};let FSENT={};
+const FST={cand:['w','후보'],go:['m','하자 · 뜯어보는 중'],hold:['','보류'],pass:['','패스']};let FSENT={};
 function framesTab(){const F=D.frames||[];if(!F.length)return '<div class="card mut">아직 찾아온 틀이 없어</div>';
-const one=f=>{const st=FSENT[f.id]||f.status||'cand',s=FST[st]||FST.cand;return `<div class="col fr ${st=='pass'?'dim':''}"><h3>${esc(f.name)} <span class="st ${s[0]}">${s[1]}</span> <span class="mut">${esc(f.by||'')} · ${esc((f.added||'').slice(5))}</span></h3>
+const one=f=>{const st=FSENT[f.id]||f.status||'cand',s=FST[st]||FST.cand;return `<div class="col fr ${st=='pass'?'dim':st=='go'?'pick':''}"><h3>${esc(f.name)} <span class="st ${s[0]}">${s[1]}</span> <span class="mut">${esc(f.by||'')} · ${esc((f.added||'').slice(5))}</span></h3>
 <div class="kick">킥: ${esc(f.kick)}</div><div class="fl"><b>구성</b> ${esc(f.how)}</div><div class="fl"><b>우리 채널 예시</b> ${esc(f.ours)}</div><div class="fl"><b>배우는 것</b> ${esc(f.edu)}</div>${f.risk?`<div class="fl"><b>걸리는 점</b> ${esc(f.risk)}</div>`:''}
 <table style="margin-top:8px"><tr><th>근거 영상</th><th>채널</th><th>조회</th><th>올린 날</th></tr>${(f.refs||[]).map(r=>`<tr><td><a href="${esa(r.u)}" target="_blank">${esc(r.t)}</a></td><td>${esc(r.ch||'')}</td><td class="n">${r.views!=null?K(r.views):'-'}</td><td class="mut">${esc(r.date||'')}</td></tr>`).join('')}</table>
-<div class="mut" style="margin-top:6px">확인 범위: ${esc(f.scope||'')}</div>${f.memo?`<div class="note">✏️ ${esc(f.memo)}</div>`:''}
-${FSENT[f.id]?'<div class="mut" style="margin-top:8px">보냄 ⏳ 1분 안에 우땅이한테 가</div>':st=='cand'||st=='hold'?`<div class="btns"><button data-f="${esa(f.id)}" data-v="go">✅ 하자</button><button data-f="${esa(f.id)}" data-v="hold">⏸ 보류</button><button data-f="${esa(f.id)}" data-v="pass">❌ 패스</button></div>`:''}</div>`};
-const ord={cand:0,go:1,hold:2,pass:3};return `<div class="card"><h2>틀 찾기</h2><div class="mut">문제만 보여 주는 틀이 아니라, 끝까지 보게 만드는 장치(킥)가 있는 틀을 우땅이와 전략 팀이 찾아오는 곳이야. 「하자」를 누르면 그 틀만 근거 영상을 끝까지 뜯어보고 → 샘플 1편 → 컨펌 순서로 가. 누르기 전에는 아무것도 안 만들어.</div></div>${F.slice().sort((a,b)=>(ord[a.status||'cand']-ord[b.status||'cand'])).map(one).join('')}`}
-async function sendF(id,v){let memo='';if(v!='pass'){const m=prompt(v=='go'?'바라는 점이 있으면 적어 줘 (없으면 그냥 확인)':'보류 이유 (없으면 그냥 확인)','');if(m===null)return;memo=m}
+<div class="mut" style="margin-top:6px">확인 범위: ${esc(f.scope||'')}</div>${f.memo?`<div class="note">도땅이 메모: ${esc(f.memo)}</div>`:''}${f.next?`<div class="fl" style="margin-top:8px"><b>진행</b> ${esc(f.next)}</div>`:''}
+${FSENT[f.id]?'<div class="mut" style="margin-top:8px">보냄 ⏳ 1분 안에 우땅이한테 가</div>':st=='cand'||st=='hold'?`<input class="memo" data-fm="${esa(f.id)}" placeholder="바라는 점이나 이유 (안 적어도 돼)"><div class="btns"><button data-f="${esa(f.id)}" data-v="go">하자</button><button data-f="${esa(f.id)}" data-v="hold">보류</button><button data-f="${esa(f.id)}" data-v="pass">패스</button></div>`:''}</div>`};
+const ord={go:0,cand:1,hold:2,pass:3};return `<div class="card"><h2>틀 찾기</h2><div class="mut">문제만 보여 주는 틀이 아니라, 끝까지 보게 만드는 장치(킥)가 있는 틀을 우땅이와 전략 팀이 찾아오는 곳이야. 「하자」를 누르면 그 틀만 근거 영상을 끝까지 뜯어보고 → 샘플 1편 → 컨펌 순서로 가. 누르기 전에는 아무것도 안 만들어.</div></div>${F.slice().sort((a,b)=>(ord[a.status||'cand']-ord[b.status||'cand'])).map(one).join('')}`}
+async function sendF(id,v){const el=[...document.querySelectorAll('[data-fm]')].find(i=>i.dataset.fm==id),memo=el?el.value.trim():'';
 const body={date:D.today,action:'frame',picks:{[id]:[v,memo]},ts:new Date().toISOString()},b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(body))));
 const r=await fetch(`https://api.github.com/repos/${D.inbox.repo}/contents/cmd/frame-${Date.now()}.json`,{method:'PUT',headers:{Authorization:'Bearer '+D.inbox.token,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'dashboard frame',content:b})});
 if(r.ok){FSENT[id]=v;toast('보냈어! 1분 안에 우땅이한테 가 ⏳')}else toast('전송 실패 '+r.status+' (DM으로 말해 줘)');show(2)}
@@ -85,14 +109,14 @@ function card(it,date){const s=STG[it.stage]||[0,'m',it.stage],key=date+'|'+it.c
 return `<div class="it ${sel?'sel-'+sel[0]:''}"><b>${esc(it.code)}</b> <span class="tag">${esc(it.type||(it.code[0]=='L'?'롱폼':''))}</span><span class="st ${sent?'m':s[1]}">${sent?'보냄 ⏳':s[2]}</span>
 <div class="t">${esc(it.title)}</div><div class="mut">${esc(it.fmt||it.concept||'')}${it.answer?' · 정답: '+esc(it.answer):''}</div>
 ${it.time||it.publish_at?`<div class="mut">🕒 ${esc(it.publish_at?it.publish_at.slice(5,16).replace('T',' '):it.time)}</div>`:''}${it.video_id?`<div>${yt(it.video_id,'영상 열기')}${it.views!=null?` <span class="mut">${K(+it.views)}회</span>`:''}</div>`:''}${it.auto?`<div class="mut">↻ ${esc(it.auto)}</div>`:''}
-${(()=>{const u=((D.usage||{}).items||[]).find(x=>x.date==date&&x.code==it.code);return u?`<div class="mut">🪙 ${K(u.tokens)} 토큰 · $${u.usd.toFixed(2)} (약 ${u.krw.toLocaleString()}원)</div>`:''})()}${it.note?`<div class="note">✏️ ${esc(it.note)}</div>`:''}${sel&&sel[1]?`<div class="note">✏️ 보낼 메모: ${esc(sel[1])}</div>`:''}
+${(()=>{const u=((D.usage||{}).items||[]).find(x=>x.date==date&&x.code==it.code);return u?`<div class="mut">🪙 ${K(u.tokens)} 토큰 · $${u.usd.toFixed(2)} (약 ${u.krw.toLocaleString()}원)</div>`:''})()}${it.note?`<div class="note">✏️ ${esc(it.note)}</div>`:''}${sel&&sel[0]=='edit'?`<input class="memo" data-em="${esa(key)}" value="${esa(sel[1]||'')}" placeholder="어떻게 고칠까? (예: 「주」 말고 「산」으로)">`:''}
 <details><summary class="mut">근거</summary><div class="why">${esc(it.why)}</div></details>
 ${(it.previews||[]).length?`<div class="pv">${it.previews.map((p,i)=>`<img data-pv="${esa(key)}|${i}" alt="불러오는 중">`).join('')}</div>`:''}
 ${w?`<div class="btns"><button data-k="${esa(key)}" data-v="ok" class="${sel&&sel[0]=='ok'?'on':''}">✅ 좋아</button><button data-k="${esa(key)}" data-v="edit" class="${sel&&sel[0]=='edit'?'on':''}">✏️ 수정</button>${it.stage=='plan'?`<button data-k="${esa(key)}" data-v="drop" class="${sel&&sel[0]=='drop'?'on':''}">❌ 빼기</button>`:''}</div>`:''}</div>`}
 function board(){const P=D.props||[];if(!P.length)return '<div class="card mut">아직 진행 중인 날짜가 없어</div>';
 if(!CUR){const w=P.find(p=>waitN(p));CUR=(w||P[P.length-1]).target}
 const p=P.find(x=>x.target==CUR)||P[P.length-1],its=(p.shorts||[]).concat(p.longs||[]),sc=(D.report.sched||[]).find(x=>x.date==p.target);
-let h=overview()+`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.target}" class="${x.target==CUR?'on':''}">${x.target.slice(5)} ${waitN(x)?'👀'+waitN(x):''}</button>`).join('')}</div>
+let h=KPIH+overview()+`<div class="chips">${P.slice().reverse().map(x=>`<button data-d="${x.target}" class="${x.target==CUR?'on':''}">${x.target.slice(5)} ${waitN(x)?'👀'+waitN(x):''}</button>`).join('')}</div>
 <div class="mut" style="margin-top:8px">${p.target} · ${its.some(i=>STG[i.stage]&&STG[i.stage][1]!='d')?`상태: ${esc(p.status||'')} · 버튼 누르면 1분 안에 우땅이가 시작해`:'끝난 날짜 (진행 중인 것 없음)'}${sc?` · 예약 쇼츠 ${sc.shorts}/6 · 롱폼 ${sc.long}/1`:''}</div><div class="board">`;
 h+=`<div class="step">${COLS.map((c,ci)=>{const n=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci).length;return `<span class="${n?'has':''}">${c} ${n}</span>`}).join('<span style="border:0;padding:4px 0">→</span>')}</div>`;
 COLS.forEach((c,ci)=>{const L=its.filter(i=>STG[i.stage]&&STG[i.stage][0]==ci);if(!L.length)return;h+=`<div class="col"><h3>${c} <span class="mut">${L.length}개</span></h3><div class="cards">${L.map(i=>card(i,p.target)).join('')}</div>`;
@@ -105,16 +129,20 @@ const name=`cmd/${CUR}-${ACTS[st][0]}-${Date.now()}.json`;const r=await fetch(`h
 if(r.ok){its.forEach(i=>{SENT[CUR+'|'+i.code]=st;delete SEL[CUR+'|'+i.code]});toast(`${its.length}개 보냈어! 1분 안에 시작해 ⏳ (나머지는 보류)`)}else toast('전송 실패 '+r.status+' (DM으로 답장해 줘)');show(0)}
 function toast(t){const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
 function wire(){document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{CUR=b.dataset.d;show(0)});
-document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;if(v=='edit'){const m=prompt('어떻게 고칠까? (예: 「주」 말고 「산」으로)',(SEL[k]||[])[1]||'');if(m===null)return;SEL[k]=['edit',m]}else SEL[k]=SEL[k]&&SEL[k][0]==v?undefined:[v];if(!SEL[k])delete SEL[k];show(0)});
+document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;SEL[k]=SEL[k]&&SEL[k][0]==v?undefined:(v=='edit'?['edit','']:[v]);if(!SEL[k])delete SEL[k];show(0);if(v=='edit'){const f=[...document.querySelectorAll('[data-em]')].find(i=>i.dataset.em==k);if(f)f.focus()}});
+document.querySelectorAll('[data-em]').forEach(i=>i.oninput=()=>{SEL[i.dataset.em]=['edit',i.value]});
 document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{b.disabled=true;send(b.dataset.send)});
 document.querySelectorAll('img[data-pv]').forEach(el=>{const [k,i]=el.dataset.pv.split('|').length==3?[el.dataset.pv.split('|').slice(0,2).join('|'),el.dataset.pv.split('|')[2]]:[];const [dt,code]=k.split('|');const p=D.props.find(x=>x.target==dt),it=(p.shorts||[]).concat(p.longs||[]).find(x=>x.code==code);img(el,it.previews[+i]);el.onclick=()=>{const o=document.createElement('div');o.id='big';o.innerHTML=`<img src="${el.src}">`;o.onclick=()=>o.remove();document.body.appendChild(o)}})}
 let T;function show(i){document.getElementById('tab').innerHTML=T[i]();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i));if(i===0)wire();if(i===2)wireF()}
 function render(d){derive(d);D=d;const r=d.report,L=r.llm||{};const tabs=['진행 보드','일정','틀 찾기','소재 후보','성과','경쟁','레슨런','토큰·비용'];const wt=(d.props||[]).reduce((a,p)=>a+waitN(p),0);
 const gap=(r.sched||[]).filter(s=>s.shorts<6).length;
-document.getElementById('app').innerHTML=`<h1>60대부터 두뇌퀴즈 · PM 대시보드</h1><div class="mut">보고 ${esc(r.ts).slice(0,16).replace('T',' ')} · 대시보드 갱신 ${esc(d.built).slice(0,16).replace('T',' ')}</div>
-<div class="grid"><div class="kpi"><span class="mut">컨펌 대기</span><b class="${wt?'bad':'ok'}">${wt}개</b></div><div class="kpi"><span class="mut">예약 빈 날 (3일 중)</span><b class="${gap?'bad':'ok'}">${gap}일</b></div>
-<div class="kpi"><span class="mut">구독자</span><b>${K(r.subs)}</b></div><div class="kpi"><span class="mut">어제 최고</span><b>${K((r.y_list[0]||{}).views)}</b></div></div>
-<div class="tabs">${tabs.map((t,i)=>`<button data-t="${i}" class="${i?'':'on'}">${t}</button>`).join('')}</div><div id="tab"></div>`;
+const fc=(d.frames||[]).filter(f=>(f.status||'cand')=='cand').length;
+KPIH=`<div class="grid"><div class="kpi"><span class="mut">컨펌 대기</span><b class="${wt?'bad':'ok'}">${wt}개</b></div><div class="kpi"><span class="mut">예약 빈 날 (3일 중)</span><b class="${gap?'bad':'ok'}">${gap}일</b></div>
+<div class="kpi"><span class="mut">구독자</span><b>${K(r.subs)}</b></div><div class="kpi"><span class="mut">어제 최고</span><b>${K((r.y_list[0]||{}).views)}</b></div></div>`;
+document.getElementById('app').innerHTML=`<div class="top"><div class="in"><div class="brand-row"><div class="brand"><a class="home" href="https://dokyeong-kim.github.io/dkbj/#yt">‹ DKBJ</a>60대부터 두뇌퀴즈<small>PM 대시보드</small></div>
+<div class="pills"><button class="pill" data-go="0">컨펌 <span class="cnt ${wt?'org':'gray'}">${wt}</span></button><button class="pill" data-go="2">틀 후보 <span class="cnt ${fc?'':'gray'}">${fc}</span></button></div></div>
+<nav class="tabs">${tabs.map((t,i)=>`<button data-t="${i}" class="${i?'':'on'}">${t}</button>`).join('')}</nav></div></div>
+<div class="wrap"><div class="mut" style="margin:0 2px 12px">보고 ${esc(r.ts).slice(0,16).replace('T',' ')} · 대시보드 갱신 ${esc(d.built).slice(0,16).replace('T',' ')}</div><div id="tab"></div></div>`;
 T=[board,schedTab,framesTab,
 ()=>`<div class="card"><h2>소재 후보 (날짜별 전체)</h2><table><tr><th>날짜</th><th>코드</th><th>포맷</th><th>문제</th><th>단계</th><th>근거</th></tr>${(d.props||[]).slice().reverse().flatMap(p=>(p.shorts||[]).concat(p.longs||[]).map(s=>`<tr><td class="mut">${p.target.slice(5)}</td><td><b>${esc(s.code)}</b><br><span class="tag">${esc(s.type||'')}</span></td><td>${esc(s.fmt||'롱폼')}</td><td>${esc(s.title)}${s.concept?`<br><span class="mut">${esc(s.concept)}</span>`:''}</td><td><span class="tag">${s.stage=='drop'?'빠짐':s.stage=='past'?'지나감':esc((STG[s.stage]||[])[2]||s.stage)}</span></td><td class="mut">${esc(s.why)}</td></tr>`)).join('')}</table></div>
 <div class="card"><h2>컨펌 기록</h2><table>${d.decisions.slice(-20).reverse().map(x=>`<tr><td class="mut">${esc(x.ts).slice(5,16).replace('T',' ')}</td><td>${esc(x.stage)}</td><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td class="mut">${esc(x.src||'')}</td></tr>`).join('')||'<tr><td class="mut">아직 없음</td></tr>'}</table></div>`,
@@ -136,9 +164,9 @@ return `<div class="grid"><div class="kpi"><span class="mut">최근 30일 합계
 <div class="card"><h2>날짜별 (출처별)</h2><table><tr><th>날짜</th><th>우땅이 제작</th><th>일일 보고 LLM</th><th>두뇌퀴즈 PD 봇</th><th>합계</th></tr>${(U.days||[]).slice().reverse().map(x=>`<tr><td>${x.day.slice(5)}</td><td class="n">${K(x.aside_t)}<br><span class="mut">${usd(x.aside_usd)}</span></td><td class="n">${K(x.report_t)}<br><span class="mut">${usd(x.report_usd)}</span></td><td class="n">${K(x.bot_t)}<br><span class="mut">${usd(x.bot_usd)}</span></td><td class="n"><b>${usd(x.aside_usd+x.report_usd+x.bot_usd)}</b><br><span class="mut">${w(x.aside_usd+x.report_usd+x.bot_usd)}</span></td></tr>`).join('')}</table></div>
 <div class="card"><h2>우땅이 작업 구간</h2><table><tr><th>시작</th><th>작업</th><th>영상</th><th>호출</th><th>토큰</th><th>비용</th></tr>${(U.segs||[]).slice().reverse().map(x=>`<tr><td class="mut">${esc(x.start).slice(5,16).replace('T',' ')}</td><td>${esc(x.title)}${x.done?'':' <span class="tag">진행 중</span>'}</td><td>${esc((x.codes||[]).join(' '))}</td><td class="n">${x.calls}${x.subagents?' (+서브 '+x.subagents+')':''}</td><td class="n">${K(x.total)}</td><td class="n">${usd(x.usd)}<br><span class="mut">${w(x.usd)}</span></td></tr>`).join('')}</table></div>
 <p class="mut">환율 $1 = ${(F.krw||0).toLocaleString()}원 (${esc(F.src)} ${esc(F.asof)}). 우땅이 비용은 Aside가 계산한 API 환산값 [추정], 보고 LLM은 Claude Code 계산값, PD 봇은 공개 단가로 계산한 값 [추정]. 영상별은 작업 구간 비용을 그 구간 영상 수로 똑같이 나눈 값 [추정]. 도땅이가 Aside에서 직접 시킨 작업은 영상별에 안 잡혀.</p>`}];
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(+b.dataset.t));show(0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(+b.dataset.t));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));show(0)}
 function spark(s){if(!s||s.length<2)return '<span class="mut">데이터 쌓는 중 (하루 4번 수집)</span>';const v=s.map(x=>x.subs),mn=Math.min(...v),mx=Math.max(...v),W=600,H=80;
-const p=v.map((y,i)=>`${i/(v.length-1)*W},${H-(mx==mn?H/2:(y-mn)/(mx-mn)*H)}`).join(' ');return `<svg viewBox="0 0 ${W} ${H+4}" style="width:100%;height:90px"><polyline fill="none" stroke="#ffd86b" stroke-width="2" points="${p}"/></svg><div class="mut">${K(mn)} → ${K(mx)} (${esc(s[0].ts).slice(5,10)} ~ ${esc(s[s.length-1].ts).slice(5,10)})</div>`}
+const p=v.map((y,i)=>`${i/(v.length-1)*W},${H-(mx==mn?H/2:(y-mn)/(mx-mn)*H)}`).join(' ');return `<svg viewBox="0 0 ${W} ${H+4}" style="width:100%;height:90px"><polyline fill="none" stroke="#3182f6" stroke-width="2" points="${p}"/></svg><div class="mut">${K(mn)} → ${K(mx)} (${esc(s[0].ts).slice(5,10)} ~ ${esc(s[s.length-1].ts).slice(5,10)})</div>`}
 async function go(pw){try{const d=await dec(pw);localStorage.setItem('ytpm',pw);document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;render(d)}catch(e){document.getElementById('err').textContent='비밀번호가 달라요';localStorage.removeItem('ytpm')}}
 document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')go(e.target.value)});const sv=localStorage.getItem('ytpm');if(sv)go(sv);
 </script></body></html>
