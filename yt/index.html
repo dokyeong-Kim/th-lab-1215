@@ -118,7 +118,7 @@ const pl=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(p.iv)},k,buf);el.src
 function waitN(p){return (p.shorts||[]).concat(p.longs||[]).filter(i=>STG[i.stage]&&STG[i.stage][1]=='w').length}
 function card(it,date){const s=STG[it.stage]||[0,'m',it.stage],key=date+'|'+it.code,sel=SEL[key],sent=SENT[key]===it.stage,w=ACTS[it.stage]&&!sent;
 return `<div class="it ${sel?'sel-'+sel[0]:''}"><b>${esc(it.code)}</b> <span class="tag">${esc(it.type||(it.code[0]=='L'?'롱폼':''))}</span><span class="st ${sent?'m':s[1]}">${sent?'보냄 ⏳':s[2]}</span>
-<div class="t">${esc(it.title)}</div><div class="mut">${esc(it.fmt||it.concept||'')}${it.answer?' · 정답: '+esc(it.answer):''}</div>
+<div class="t">${esc(it.title)}</div><div class="mut">${esc([it.fmt,it.concept].filter(Boolean).join(' · '))}${it.answer?' · 정답: '+esc(it.answer):''}</div>
 ${it.time||it.publish_at?`<div class="mut">🕒 ${esc(it.publish_at?it.publish_at.slice(5,16).replace('T',' '):it.time)}</div>`:''}${it.video_id?`<div>${yt(it.video_id,'영상 열기')}${it.views!=null?` <span class="mut">${K(+it.views)}회</span>`:''}</div>`:''}${it.auto?`<div class="mut">↻ ${esc(it.auto)}</div>`:''}
 ${(()=>{const u=((D.usage||{}).items||[]).find(x=>x.date==date&&x.code==it.code);return u?`<div class="mut">🪙 ${K(u.tokens)} 토큰 · $${u.usd.toFixed(2)} (약 ${u.krw.toLocaleString()}원)</div>`:''})()}${it.note?`<div class="note">✏️ ${esc(it.note)}</div>`:''}${sel&&sel[0]=='edit'?`<input class="memo" data-em="${esa(key)}" value="${esa(sel[1]||'')}" placeholder="어떻게 고칠까? (예: 「주」 말고 「산」으로)">`:''}
 <details><summary class="mut">근거</summary><div class="why">${esc(it.why)}</div></details>
